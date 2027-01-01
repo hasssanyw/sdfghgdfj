@@ -1,0 +1,1980 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050b16">
+<title>DNSonic · DNS Server Manager</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg-base: #050b16;
+  --glass-bg: rgba(18, 30, 52, 0.56);
+  --glass-bg-elevated: rgba(28, 46, 78, 0.68);
+  --glass-pill: rgba(255, 255, 255, 0.14);
+  --glass-input: rgba(10, 18, 34, 0.52);
+  --text-primary: #f4f8ff;
+  --text-secondary: #98aecb;
+  --accent: #5ac8fa;
+  --accent-2: #818cf8;
+  --orb-1-color: #0ea5e9;
+  --orb-2-color: #6366f1;
+  --orb-3-color: #14b8a6;
+  --good: #34d399;
+  --warn: #fbbf24;
+  --bad: #fb7185;
+  --rim-light: rgba(255, 255, 255, 0.34);
+  --rim-mid: rgba(255, 255, 255, 0.10);
+  --rim-shadow: rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 22px 48px -12px rgba(0, 0, 0, 0.55), 0 4px 16px -4px rgba(0, 0, 0, 0.3);
+  --shadow-dock: 0 24px 54px -10px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  --blur-heavy: 28px;
+  --blur-med: 18px;
+  --spring: cubic-bezier(0.32, 1.28, 0.54, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.light {
+  color-scheme: light;
+  /* A slightly deeper cool background keeps the glass surfaces distinct. */
+  --bg-base: #e2eaf4;
+  --glass-bg: rgba(250, 252, 255, 0.94);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.98);
+  --glass-pill: rgba(224, 234, 246, 0.96);
+  --glass-input: rgba(232, 239, 248, 0.98);
+  --text-primary: #10233d;
+  --text-secondary: #465d79;
+  --accent: #0369a1;
+  --accent-2: #5145cd;
+  --good: #047857;
+  --warn: #b45309;
+  --bad: #be123c;
+  --rim-light: rgba(255, 255, 255, 0.98);
+  --rim-mid: rgba(71, 85, 105, 0.22);
+  --rim-shadow: rgba(15, 35, 65, 0.14);
+  --shadow-lg: 0 14px 32px -12px rgba(24, 48, 78, 0.18), 0 3px 10px -4px rgba(24, 48, 78, 0.10);
+  --shadow-dock: 0 14px 32px -10px rgba(20, 40, 70, 0.22), inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+}
+
+
+/* Accent palettes: colorful Liquid Glass themes */
+body[data-accent="cyan"] { --accent:#5ac8fa; --accent-2:#818cf8; --orb-1-color:#0ea5e9; --orb-2-color:#6366f1; --orb-3-color:#14b8a6; }
+body.light[data-accent="cyan"] { --accent:#0369a1; --accent-2:#5145cd; }
+body[data-accent="blue"] { --accent:#3b82f6; --accent-2:#06b6d4; --orb-1-color:#2563eb; --orb-2-color:#0891b2; --orb-3-color:#60a5fa; }
+body.light[data-accent="blue"] { --accent:#1d4ed8; --accent-2:#0e7490; }
+body[data-accent="purple"] { --accent:#a78bfa; --accent-2:#d946ef; --orb-1-color:#8b5cf6; --orb-2-color:#c026d3; --orb-3-color:#6366f1; }
+body.light[data-accent="purple"] { --accent:#6d28d9; --accent-2:#a21caf; }
+body[data-accent="red"] { --accent:#fb7185; --accent-2:#f97316; --orb-1-color:#ef4444; --orb-2-color:#f43f5e; --orb-3-color:#fb923c; }
+body.light[data-accent="red"] { --accent:#be123c; --accent-2:#c2410c; }
+body[data-accent="green"] { --accent:#34d399; --accent-2:#84cc16; --orb-1-color:#10b981; --orb-2-color:#65a30d; --orb-3-color:#2dd4bf; }
+body.light[data-accent="green"] { --accent:#047857; --accent-2:#4d7c0f; }
+body[data-accent="orange"] { --accent:#fb923c; --accent-2:#facc15; --orb-1-color:#f97316; --orb-2-color:#eab308; --orb-3-color:#f59e0b; }
+body.light[data-accent="orange"] { --accent:#c2410c; --accent-2:#a16207; }
+body[data-accent="pink"] { --accent:#f472b6; --accent-2:#c084fc; --orb-1-color:#ec4899; --orb-2-color:#a855f7; --orb-3-color:#fb7185; }
+body.light[data-accent="pink"] { --accent:#be185d; --accent-2:#7e22ce; }
+
+.theme-palette { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.theme-swatch { position:relative; min-width:0; aspect-ratio:1; border:1px solid var(--rim-mid); border-radius:17px; padding:4px; background:var(--glass-pill); cursor:pointer; box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 5px 14px rgba(0,0,0,.10); transition:transform .2s var(--spring),border-color .2s,box-shadow .2s; }
+.theme-swatch:active { transform:scale(.92); }
+.theme-swatch.active { border:2px solid var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 8px 18px color-mix(in srgb,var(--accent) 22%,transparent); }
+.theme-swatch .swatch-fill { display:block; width:100%; height:100%; border-radius:12px; background:linear-gradient(145deg,var(--swatch-a),var(--swatch-b)); box-shadow:inset 0 1px 1px rgba(255,255,255,.45); }
+.theme-swatch .swatch-check { position:absolute; inset:0; display:grid; place-items:center; color:white; font-size:19px; font-weight:900; text-shadow:0 1px 4px rgba(0,0,0,.45); opacity:0; }
+.theme-swatch.active .swatch-check { opacity:1; }
+.theme-palette-label { margin-top:15px; font-weight:750; color:var(--text-primary); }
+@media (max-width:380px) { .theme-palette { gap:7px; } .theme-swatch { border-radius:14px; } }
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  background: var(--bg-base);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+  font-size: 15px;
+  overflow-x: hidden;
+  transition: background-color 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Ambient Liquid Mesh Background */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.46;
+  animation: orbFloat 18s ease-in-out infinite alternate;
+}
+
+body.light .orb {
+  opacity: 0.55;
+  filter: blur(80px);
+}
+
+.orb-1 {
+  width: 340px;
+  height: 340px;
+  top: -90px;
+  right: -60px;
+  background: radial-gradient(circle, var(--orb-1-color) 0%, transparent 70%);
+}
+
+.orb-2 {
+  width: 300px;
+  height: 300px;
+  top: 28%;
+  left: -90px;
+  background: radial-gradient(circle, var(--orb-2-color) 0%, transparent 70%);
+  animation-delay: -6s;
+}
+
+.orb-3 {
+  width: 320px;
+  height: 320px;
+  bottom: -60px;
+  right: 12%;
+  background: radial-gradient(circle, var(--orb-3-color) 0%, transparent 70%);
+  animation-delay: -12s;
+}
+
+@keyframes orbFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-24px, 32px, 0) scale(1.12); }
+}
+
+/* Liquid Glass Surface & Specular Rim */
+.lg-surface {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-heavy)) saturate(175%);
+  -webkit-backdrop-filter: blur(var(--blur-heavy)) saturate(175%);
+  box-shadow: var(--shadow-lg), inset 0 1px 0.5px rgba(255, 255, 255, 0.16);
+  border-radius: 26px;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 0%;
+}
+
+.lg-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: linear-gradient(145deg, var(--rim-light) 0%, var(--rim-mid) 42%, rgba(255, 255, 255, 0.04) 70%, var(--rim-light) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lg-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.11), transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lg-surface:hover::after,
+.lg-surface.glint-active::after {
+  opacity: 1;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 14px 128px;
+}
+
+/* Floating Glass Header */
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 24px;
+  margin-bottom: 14px;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-orb {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35), inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
+  flex-shrink: 0;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+}
+
+.sub {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pill-btn {
+  border: 1px solid var(--rim-mid);
+  background: var(--glass-pill);
+  color: var(--text-primary);
+  border-radius: 999px;
+  height: 36px;
+  padding: 0 13px;
+  font-weight: 700;
+  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.12);
+  transition: transform 0.22s var(--spring), background 0.2s ease;
+}
+
+.pill-btn:active {
+  transform: scale(0.92);
+}
+
+.credit-byline{display:block;margin:0 0 8px 8px;direction:ltr;text-align:left;font-size:13px;font-weight:600;letter-spacing:.15px;color:var(--text-primary);opacity:.96;pointer-events:none}
+
+/* Sections */
+.section {
+  display: none;
+  animation: glassEnter 0.36s var(--ease-smooth);
+}
+
+.section.active {
+  display: block;
+}
+
+@keyframes glassEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Hero Banner */
+.hero {
+  padding: 22px 20px;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28) 0%, rgba(99, 102, 241, 0.22) 55%, rgba(20, 184, 166, 0.20) 100%), var(--glass-bg);
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(90, 200, 250, 0.14);
+  border: 1px solid rgba(90, 200, 250, 0.28);
+  margin-bottom: 10px;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  box-shadow: 0 0 8px var(--good);
+  animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+.hero h2 {
+  margin: 0 0 7px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.hero p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+/* Bento Grid Tiles */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.tile {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-med)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-med)) saturate(165%);
+  border: 1px solid var(--rim-mid);
+  border-radius: 22px;
+  padding: 15px 14px;
+  text-align: start;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 106px;
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.28s var(--spring), background 0.2s ease, border-color 0.2s ease;
+}
+
+.tile:active {
+  transform: scale(0.95);
+}
+
+.tile-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--glass-pill);
+  border: 1px solid var(--rim-mid);
+  color: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.tile b {
+  display: block;
+  margin-top: 11px;
+  font-size: 14.5px;
+  font-weight: 750;
+}
+
+.tile small {
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-top: 2px;
+  display: block;
+}
+
+/* Cards & Controls */
+.card {
+  padding: 17px 16px;
+  margin-bottom: 13px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.muted {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.input {
+  width: 100%;
+  background: var(--glass-input);
+  border: 1px solid var(--rim-mid);
+  color: var(--text-primary);
+  padding: 13px 14px;
+  border-radius: 16px;
+  margin: 5px 0 9px;
+  font-size: 14px;
+  outline: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb,var(--accent) 22%,transparent), inset 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+select.input {
+  appearance: none;
+}
+
+.btn {
+  position: relative;
+  border: none;
+  border-radius: 16px;
+  padding: 12px 18px;
+  font-weight: 750;
+  font-size: 13.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -6px color-mix(in srgb,var(--accent) 42%,transparent), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+  transition: transform 0.24s var(--spring), opacity 0.2s, filter 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.btn.alt {
+  background: var(--glass-pill);
+  color: var(--text-primary);
+  border: 1px solid var(--rim-mid);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.smallbtn {
+  border: 1px solid var(--rim-mid);
+  background: var(--glass-pill);
+  color: var(--text-primary);
+  border-radius: 12px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s var(--spring);
+}
+
+.smallbtn:active {
+  transform: scale(0.94);
+}
+
+/* Glass Stat Capsules */
+.statgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.stat {
+  background: var(--glass-input);
+  border: 1px solid var(--rim-mid);
+  padding: 13px 8px;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.stat strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent);
+  direction: ltr;
+  margin-bottom: 3px;
+}
+
+.stat small {
+  color: var(--text-secondary);
+  font-size: 11px;
+  display: block;
+}
+
+/* Live Ookla-inspired semicircle speedometer, styled as Liquid Glass */
+.speed-gauge-wrap{position:relative;display:flex;flex-direction:column;align-items:center;margin:14px auto 8px;max-width:390px;padding:13px 12px 15px;border-radius:26px;background:linear-gradient(145deg,color-mix(in srgb,var(--glass-bg-elevated) 92%,var(--accent) 8%),var(--glass-bg));border:1px solid var(--rim-mid);box-shadow:inset 0 1px 0 var(--rim-light),0 12px 28px rgba(0,0,0,.10);overflow:hidden}
+.speed-gauge-wrap:before{content:"";position:absolute;inset:-45% 12% auto;height:150px;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 20%,transparent),transparent 70%);pointer-events:none}
+.speed-phase{position:relative;z-index:1;font-size:12px;font-weight:800;color:var(--accent);padding:6px 13px;border-radius:999px;background:var(--glass-pill);border:1px solid var(--rim-mid)}
+.speed-gauge{position:relative;z-index:1;display:block;width:100%;max-width:330px;height:auto;margin:4px auto -5px;overflow:visible}
+.speed-gauge-track,.speed-gauge-progress{fill:none;stroke-width:13;stroke-linecap:round}
+.speed-gauge-track{stroke:var(--glass-pill)}
+.speed-gauge-progress{stroke:url(#speedGaugeGradient);stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 45%,transparent));transition:stroke-dashoffset .14s linear}
+.speed-gauge-ticks{fill:var(--text-secondary);font-size:10px;font-weight:700}
+.speed-gauge-ticks text:nth-child(2),.speed-gauge-ticks text:nth-child(3){text-anchor:middle}
+.speed-gauge-ticks text:last-child{text-anchor:end}
+.speed-gauge-needle{stroke:var(--text-primary);stroke-width:3.5;stroke-linecap:round;transform-origin:140px 138px;transform:rotate(-90deg);transition:transform .14s ease-out;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.speed-gauge-hub{fill:var(--accent);stroke:var(--glass-bg-elevated);stroke-width:4}
+.speed-live-reading{position:relative;z-index:2;display:flex;align-items:baseline;gap:7px;margin-top:-1px;direction:ltr}
+.speed-live-reading strong{font-size:clamp(35px,10vw,48px);line-height:1;font-weight:850;letter-spacing:-1.8px;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.speed-live-reading span{font-size:13px;font-weight:750;color:var(--text-secondary)}
+.speed-live-caption{position:relative;z-index:1;margin-top:6px;text-align:center;font-size:11px;color:var(--text-secondary)}
+.speed-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.speed-result-card{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:3px 6px;padding:12px 13px;border-radius:17px;background:var(--glass-input);border:1px solid var(--rim-mid);box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+.speed-result-card small{grid-column:1/-1;color:var(--text-secondary);font-size:11px;font-weight:700}
+.speed-result-card strong{font-size:21px;color:var(--accent);font-variant-numeric:tabular-nums;direction:ltr;text-align:left}
+.speed-result-card span{font-size:10px;color:var(--text-secondary);direction:ltr}
+.speed-progress{height:5px;margin-top:13px;border-radius:99px;background:var(--glass-input);overflow:hidden;border:1px solid var(--rim-mid)}
+.speed-progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:inherit;transition:width .12s linear}
+#speedStartBtn:disabled{opacity:.55;cursor:wait;filter:saturate(.7)}
+@media(max-width:360px){.speed-gauge-wrap{padding:10px 8px 13px}.speed-result-card{padding:10px}.speed-result-card strong{font-size:19px}}
+
+/* Progress Bar */
+.bar {
+  height: 8px;
+  background: var(--glass-input);
+  border: 1px solid var(--rim-mid);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 13px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--good));
+  box-shadow: 0 0 12px var(--accent);
+  transition: width 0.25s var(--ease-smooth);
+}
+
+.current-dns-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--rim-mid);border-radius:16px;background:var(--glass-input)}
+.current-dns-toggle .copy{display:flex;flex-direction:column;gap:3px}.current-dns-toggle small{font-size:11px;color:var(--text-secondary)}
+.switch-control{position:relative;width:48px;height:28px;flex:0 0 48px}.switch-control input{opacity:0;width:0;height:0}.switch-control span{position:absolute;inset:0;border-radius:99px;background:#64748b;transition:.2s;cursor:pointer}.switch-control span:before{content:"";position:absolute;width:20px;height:20px;left:4px;top:4px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px #0004}.switch-control input:checked+span{background:var(--good)}.switch-control input:checked+span:before{transform:translateX(20px)}
+.current-dns-result{border-color:rgba(34,197,94,.7)!important;background:rgba(34,197,94,.10)!important}.current-dns-result span:first-child>b{color:#22c55e}.current-dns-result .current-label{color:#22c55e;font-weight:800;font-size:11px;display:block;margin-top:3px}
+.channel-location-warning{padding:11px 13px;margin:10px 0;border-radius:13px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.09);color:#ef4444;font-size:13px;font-weight:700;line-height:1.55}
+/* Result Rows */
+.result {
+  padding: 12px 10px;
+  margin: 6px 0;
+  border-radius: 15px;
+  background: var(--glass-input);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  direction: ltr;
+  text-align: left;
+}
+
+.result span {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.result small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.dns-result{cursor:pointer;transition:border-color .18s,background .18s;position:relative}
+.dns-result:active{transform:scale(.995)}
+.dns-result.selected{border:1px solid var(--accent);background:var(--glass-pill);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.dns-result .dns-pick{font-size:10px;color:var(--accent);font-weight:700;white-space:nowrap}
+
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.warn { color: var(--warn); }
+
+.pair-box {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.14), rgba(90, 200, 250, 0.12));
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  font-size: 13px;
+  line-height: 1.75;
+  direction: ltr;
+  text-align: left;
+}
+
+.pair-box:empty {
+  display: none;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.68;
+  margin-top: 10px;
+}
+
+/* Floating Liquid Glass Bottom Dock */
+.dock-wrapper {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.liquid-dock {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 460px;
+  height: 66px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--glass-bg-elevated);
+  backdrop-filter: blur(32px) saturate(195%);
+  -webkit-backdrop-filter: blur(32px) saturate(195%);
+  box-shadow: var(--shadow-dock);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.liquid-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: linear-gradient(180deg, var(--rim-light) 0%, var(--rim-mid) 50%, var(--rim-light) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.liquid-pill {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 5);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+  transition: transform 0.42s var(--spring), width 0.28s var(--spring);
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.light .liquid-pill {
+  background: linear-gradient(180deg, #ffffff 0%, rgba(240, 247, 255, 0.85) 100%);
+  border: 1px solid #ffffff;
+  box-shadow: 0 8px 20px rgba(15, 45, 85, 0.14), inset 0 1px 0 #ffffff;
+}
+
+.liquid-dock.dragging .liquid-pill {
+  transition: none;
+  transform-origin: center;
+}
+
+.dock-item {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.22s ease, transform 0.24s var(--spring);
+}
+
+.dock-item.active {
+  color: var(--accent);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.dock-item svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.1;
+  pointer-events: none;
+}
+
+.dock-item span {
+  pointer-events: none;
+}
+
+/* Liquid Glass Bottom Sheet (More Tools) */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(3, 8, 18, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.glass-sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  max-width: 520px;
+  margin: 0 auto;
+  z-index: 90;
+  padding: 14px 16px 20px;
+  border-radius: 30px;
+  background: var(--glass-bg-elevated);
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid var(--rim-light);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65);
+  transform: translateY(115%);
+  transition: transform 0.38s var(--spring);
+}
+
+.glass-sheet.open {
+  transform: translateY(0);
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: var(--rim-light);
+  margin: 0 auto 14px;
+}
+
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.sheet-btn {
+  background: var(--glass-input);
+  border: 1px solid var(--rim-mid);
+  border-radius: 18px;
+  padding: 13px 8px;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s var(--spring), border-color 0.2s;
+}
+
+.sheet-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(90, 200, 250, 0.14);
+}
+
+.sheet-btn:active {
+  transform: scale(0.94);
+}
+
+/* Hidden legacy nav kept for seamless compatibility */
+.nav-legacy {
+  display: none;
+}
+
+pre#reportText {
+  background: var(--glass-input);
+  border: 1px solid var(--rim-mid);
+  border-radius: 16px;
+  padding: 13px;
+  direction: ltr;
+  text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+
+/* Wi-Fi spectrum analysis panels */
+.spectrum-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--text-secondary);font-size:11px;margin:8px 0}
+.spectrum-legend span{display:inline-flex;align-items:center;gap:5px}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--accent)}
+.graph-wrap{width:100%;overflow:hidden;border-radius:16px;background:var(--glass-input);border:1px solid var(--rim-mid);padding:10px;margin-top:10px}
+.graph-wrap svg{display:block;width:100%;height:auto;min-height:150px}
+.channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.channel-chip{padding:10px 6px;border-radius:14px;background:var(--glass-input);border:1px solid var(--rim-mid);text-align:center;min-width:0}
+.channel-chip b{display:block;color:var(--accent);font-size:16px;direction:ltr}
+.channel-chip small{display:block;color:var(--text-secondary);font-size:10px;margin-top:3px}
+.recommend-card{padding:15px;border-radius:18px;background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(90,200,250,.12));border:1px solid rgba(52,211,153,.3);margin-top:12px;line-height:1.8}
+.recommend-card strong{font-size:22px;color:var(--good);direction:ltr;display:inline-block}
+.channel-row{display:grid;grid-template-columns:58px 1fr 54px;gap:8px;align-items:center;margin:9px 0;font-size:12px;direction:ltr}
+.channel-track{height:9px;background:var(--glass-input);border-radius:99px;overflow:hidden;border:1px solid var(--rim-mid)}
+.channel-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--good),var(--warn),var(--bad))}
+@media(max-width:380px){.channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.channel-row{grid-template-columns:48px 1fr 46px}}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* DNS scan group options */
+.dns-test-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.72fr) 52px;gap:8px;align-items:stretch;margin-top:12px}
+.dns-test-actions .btn{min-width:0;margin:0;padding-inline:10px}
+.dns-options-trigger{display:grid;place-items:center;padding:0!important;min-height:44px}
+.dns-options-trigger svg{width:22px;height:22px}
+.scan-options-panel .muted{margin:0 0 12px;line-height:1.6}
+.scan-option-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;border-top:1px solid var(--rim-mid)}
+.scan-option-row>div{display:flex;flex-direction:column;gap:4px}
+.scan-option-row small{color:var(--text-secondary);font-size:12px}
+/* Keep the mobile WebView lightweight; Android selects the highest supported display refresh rate. */
+@media (max-width: 700px){
+  .orb{filter:blur(42px);opacity:.28;animation:none!important}
+  body.light .orb{filter:blur(48px);opacity:.3}
+  .lg-surface,.dns-modal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .lg-surface{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  html,body{-webkit-text-size-adjust:100%}
+}
+
+/* DNS changer controls — clear, state-based connection button */
+.dns-change-btn{width:100%;min-height:88px;border:1px solid rgba(248,113,113,.52);border-radius:20px;padding:16px 20px;background:linear-gradient(120deg,rgba(239,68,68,.18),rgba(185,28,28,.08)),var(--glass-bg);color:var(--text-primary);display:flex;align-items:center;justify-content:flex-start;gap:16px;cursor:pointer;box-shadow:var(--shadow-md),inset 0 1px 0 rgba(255,255,255,.16);text-align:start;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .18s ease;}
+.dns-change-btn:active{transform:scale(.985);}
+.dns-change-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+.dns-change-btn .power{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center;background:rgba(239,68,68,.16);border:1px solid rgba(248,113,113,.38);color:#f87171;}
+.dns-change-btn .power svg{width:27px;height:27px;display:block;}
+.dns-change-btn .dns-btn-copy{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.dns-change-btn .dns-btn-copy b{font-size:17px;line-height:1.25;}
+.dns-change-btn .dns-btn-copy small{font-size:12px;line-height:1.5;color:var(--text-secondary);overflow-wrap:anywhere;}
+.dns-change-btn.connected{border-color:rgba(52,211,153,.62);background:linear-gradient(120deg,rgba(16,185,129,.2),rgba(5,150,105,.08)),var(--glass-bg);box-shadow:var(--shadow-md),inset 0 1px 0 rgba(255,255,255,.18);}
+.dns-change-btn.connected .power{background:rgba(16,185,129,.17);border-color:rgba(52,211,153,.42);color:#34d399;}
+.dns-change-btn.disconnected{border-color:rgba(248,113,113,.52);}
+.dns-change-btn.disconnected .power{color:#f87171;}
+.dns-modal{position:fixed;inset:0;z-index:120;background:rgba(2,8,20,.62);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:18px;}
+.dns-modal.open{display:flex;}
+.dns-modal-panel{width:100%;max-width:480px;max-height:85vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px;border-radius:24px;background:var(--glass-bg-elevated);border:1px solid var(--rim-light);box-shadow:var(--shadow-lg);}
+.dns-modal-panel .input{margin-top:8px;}
+.dns-vpn-state{margin-top:10px;font-size:12px;color:var(--text-secondary);}
+
+
+/* DNS trust checker and deliberate server selection */
+.dns-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin:14px 0}
+.dns-tool-card{margin:0;min-width:0;display:flex;flex-direction:column}
+.dns-tool-card .dns-change-btn{min-height:88px;flex:1}
+.trust-button{border-color:rgba(96,165,250,.55);background:linear-gradient(120deg,rgba(59,130,246,.17),rgba(37,99,235,.07)),var(--glass-bg)}
+.trust-button .power{background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.4);color:#60a5fa;font-size:32px}
+.trust-button:disabled{opacity:.55;cursor:not-allowed}
+.trust-mark{font-size:10px;color:var(--text-secondary);font-weight:800;direction:ltr}
+.trust-intro{font-size:12px;color:var(--text-secondary);line-height:1.6;min-height:40px;margin:-3px 0 10px}
+.trust-result{margin-top:10px;padding:11px 12px;border:1px solid var(--rim-mid);border-radius:14px;background:var(--glass-input);font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.trust-result.ok{border-inline-start:4px solid #22c55e}.trust-result.warn{border-inline-start:4px solid #eab308}.trust-result.bad{border-inline-start:4px solid #ef4444}
+.trust-result b{font-weight:800}.trust-result .trust-level{font-weight:900;font-size:13px;margin-bottom:3px}
+.trust-result .trust-details{color:var(--text-secondary);margin-top:6px}
+@media(max-width:620px){.dns-tools-grid{grid-template-columns:1fr}.dns-tool-card .dns-change-btn{min-height:82px}.trust-intro{min-height:0}}
+
+
+/* DNSonic TV Edition: landscape, ten-foot UI and remote-first focus */
+body.dnsonic-tv .wrap{max-width:1600px;width:94vw;padding:26px 34px 42px;margin:0 auto}
+body.dnsonic-tv .credit-byline,body.dnsonic-tv #home,body.dnsonic-tv #mtu,body.dnsonic-tv #packet,body.dnsonic-tv #speed,body.dnsonic-tv #devices,body.dnsonic-tv #wifi,body.dnsonic-tv #chwidth,body.dnsonic-tv #channel,body.dnsonic-tv #report,body.dnsonic-tv #history,body.dnsonic-tv #settings,body.dnsonic-tv .dock,body.dnsonic-tv #nav,body.dnsonic-tv #sheetBackdrop,body.dnsonic-tv #moreSheet{display:none!important}
+body.dnsonic-tv .top{padding:18px 26px;border-radius:22px;margin-bottom:20px}
+body.dnsonic-tv .brand-orb{width:54px;height:54px;border-radius:17px}
+body.dnsonic-tv .brand-orb svg{width:29px;height:29px}
+body.dnsonic-tv .brand{font-size:29px;letter-spacing:.2px}
+body.dnsonic-tv .sub{font-size:16px;margin-top:4px}
+body.dnsonic-tv .pill-btn{height:48px;min-width:64px;padding:0 18px;font-size:17px}
+body.dnsonic-tv #dns{display:block!important;animation:none}
+body.dnsonic-tv #dns>.card:first-child{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(420px,.9fr);column-gap:28px;align-items:center;padding:24px 28px}
+body.dnsonic-tv #dns>.card:first-child>.card-head,body.dnsonic-tv #dns>.card:first-child>.muted{grid-column:1/-1}
+body.dnsonic-tv #dns>.card:first-child>.card-head h3{font-size:26px;margin:0 0 5px}
+body.dnsonic-tv #dns .muted{font-size:16px;line-height:1.55}
+body.dnsonic-tv .current-dns-toggle{grid-column:1/-1;grid-row:3;margin:0;padding:16px 18px;min-height:70px}
+body.dnsonic-tv .current-dns-toggle b{font-size:18px}
+body.dnsonic-tv .current-dns-toggle small{font-size:14px}
+body.dnsonic-tv .switch-control{transform:scale(1.2);transform-origin:center}
+body.dnsonic-tv .dns-test-actions{grid-column:2;grid-row:4;grid-template-columns:minmax(0,1fr) minmax(0,.55fr) 64px;margin:0}
+body.dnsonic-tv .btn{min-height:58px;padding:14px 22px;font-size:18px;border-radius:16px}
+body.dnsonic-tv .dns-options-trigger{min-height:58px}
+body.dnsonic-tv .statgrid{grid-column:1;grid-row:4;margin:0;gap:12px}
+body.dnsonic-tv .stat{padding:15px 12px;border-radius:16px}
+body.dnsonic-tv .stat strong{font-size:25px}
+body.dnsonic-tv .stat small{font-size:14px}
+body.dnsonic-tv .bar{grid-column:1/-1;grid-row:5;margin-top:18px;height:9px}
+body.dnsonic-tv .dns-tools-grid{grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+body.dnsonic-tv .dns-tool-card{padding:22px 24px;border-radius:22px}
+body.dnsonic-tv .dns-tool-card .card-head h3{font-size:20px}
+body.dnsonic-tv .dns-change-btn{min-height:90px;padding:18px 22px}
+body.dnsonic-tv .dns-change-btn .dns-btn-copy b{font-size:20px}
+body.dnsonic-tv .dns-change-btn .dns-btn-copy small{font-size:15px}
+body.dnsonic-tv .dns-vpn-state{font-size:15px}
+body.dnsonic-tv #dns>.card:last-of-type{padding:22px 24px;border-radius:22px}
+body.dnsonic-tv #dns>.card:last-of-type .card-head h3{font-size:22px}
+body.dnsonic-tv #dnsSearch{height:56px;font-size:18px;padding:12px 18px}
+body.dnsonic-tv .result{min-height:64px;padding:13px 18px;border-radius:14px;font-size:17px;margin:8px 0}
+body.dnsonic-tv .result small{font-size:14px}
+body.dnsonic-tv .dns-pick{font-size:14px!important}
+body.dnsonic-tv .note{font-size:14px;line-height:1.6}
+body.dnsonic-tv .dns-modal{padding:32px}
+body.dnsonic-tv .dns-modal-panel{max-width:760px;max-height:88vh;padding:28px;border-radius:24px}
+body.dnsonic-tv .dns-modal-panel h3{font-size:24px}
+body.dnsonic-tv .scan-option-row{padding:18px 12px;font-size:18px}
+body.dnsonic-tv .scan-option-row small{font-size:14px}
+body.dnsonic-tv .input{min-height:58px;font-size:18px;padding:14px 18px}
+body.dnsonic-tv button,body.dnsonic-tv input,body.dnsonic-tv [role="button"],body.dnsonic-tv .switch-control{outline-offset:4px}
+body.dnsonic-tv :focus-visible{outline:3px solid var(--accent)!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)!important}
+body.dnsonic-tv .dns-result:focus-visible{background:var(--glass-pill);border-color:var(--accent)}
+body.dnsonic-tv .dns-modal-panel{overscroll-behavior:contain}
+@media(max-width:1100px){body.dnsonic-tv .wrap{width:96vw;padding:18px 20px}body.dnsonic-tv #dns>.card:first-child{grid-template-columns:1fr}body.dnsonic-tv .dns-test-actions,body.dnsonic-tv .statgrid{grid-column:1;grid-row:auto}}
+
+
+
+/* DNSonic TV — matte, remote-first visual system */
+:root{
+ color-scheme:dark;
+ --bg-base:#101216;
+ --glass-bg:#1b1e24;
+ --glass-bg-elevated:#22262e;
+ --glass-pill:#292e37;
+ --glass-input:#15181e;
+ --text-primary:#f2f3f5;
+ --text-secondary:#a2a8b2;
+ --accent:#c5a36b;
+ --accent-2:#d4b77f;
+ --good:#79b99a;
+ --warn:#d9ad68;
+ --bad:#d77e7e;
+ --rim-light:#3a404a;
+ --rim-mid:#303640;
+ --rim-shadow:rgba(0,0,0,.32);
+ --shadow-lg:0 12px 30px rgba(0,0,0,.24);
+ --shadow-dock:0 12px 30px rgba(0,0,0,.28);
+ --blur-heavy:0px;--blur-med:0px;
+}
+body.light{
+ color-scheme:light;
+ --bg-base:#e9e9e6;--glass-bg:#f8f8f5;--glass-bg-elevated:#fff;
+ --glass-pill:#e7e7e2;--glass-input:#f0f0ec;
+ --text-primary:#202329;--text-secondary:#626873;
+ --accent:#8a6939;--accent-2:#a17c49;
+ --good:#397b5b;--warn:#94651f;--bad:#a74646;
+ --rim-light:#d7d8d2;--rim-mid:#dedfd9;--rim-shadow:rgba(20,25,30,.10);
+ --shadow-lg:0 10px 28px rgba(30,34,40,.08);--shadow-dock:0 10px 26px rgba(30,34,40,.10);
+}
+body[data-accent="cyan"],body[data-accent="blue"],body[data-accent="purple"],body[data-accent="red"],body[data-accent="green"],body[data-accent="orange"],body[data-accent="pink"]{--accent:#c5a36b;--accent-2:#d4b77f}
+html,body{width:100%;min-height:100%;background:var(--bg-base)!important;color:var(--text-primary);font-family:Roboto,"Segoe UI",Tahoma,Arial,sans-serif;font-size:17px;line-height:1.5;overflow-x:hidden;scroll-behavior:auto;transition:none!important}
+body{min-height:100vh}
+.ambient-canvas{display:none!important}
+body.dnsonic-tv .wrap{width:min(94vw,1640px);max-width:1640px;margin:0 auto;padding:34px 38px 48px}
+body.dnsonic-tv .top{background:var(--glass-bg)!important;border:1px solid var(--rim-mid)!important;box-shadow:var(--shadow-lg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:18px;padding:20px 28px;margin-bottom:24px}
+.lg-surface,.lg-surface::before,.glass-sheet,.liquid-dock,.dns-modal-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lg-surface{background:var(--glass-bg)!important;border:1px solid var(--rim-mid)!important;border-radius:18px!important;box-shadow:var(--shadow-lg)!important;overflow:visible}
+.lg-surface::before{display:none!important}
+body.dnsonic-tv .brand-orb{background:#2b3038!important;border:1px solid #444b56!important;color:var(--accent);box-shadow:none!important;border-radius:14px;width:54px;height:54px}
+body.light.dnsonic-tv .brand-orb{background:#eee9df!important;border-color:#d8cbb5!important}
+body.dnsonic-tv .brand{font-size:30px;font-weight:800;letter-spacing:.2px}
+body.dnsonic-tv .sub{font-size:15px;color:var(--text-secondary)}
+body.dnsonic-tv .pill-btn{height:48px;min-width:68px;border-radius:12px;background:var(--glass-pill)!important;border:1px solid var(--rim-mid)!important;color:var(--text-primary);box-shadow:none!important;backdrop-filter:none!important;font-size:16px;font-weight:700}
+body.dnsonic-tv #dns{display:block!important;animation:none!important}
+body.dnsonic-tv #dns>.card:first-child{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(390px,.95fr);column-gap:28px;align-items:center;padding:26px 30px;background:var(--glass-bg)!important;border:1px solid var(--rim-mid)!important;border-radius:18px;box-shadow:var(--shadow-lg)!important}
+body.dnsonic-tv #dns>.card:first-child>.card-head,body.dnsonic-tv #dns>.card:first-child>.muted{grid-column:1/-1}
+body.dnsonic-tv #dns>.card:first-child>.card-head h3{font-size:27px;font-weight:750;margin:0 0 4px}
+body.dnsonic-tv #dns .muted{font-size:16px;line-height:1.55;color:var(--text-secondary)}
+body.dnsonic-tv .current-dns-toggle{grid-column:1/-1;grid-row:3;margin:10px 0 4px;padding:15px 18px;min-height:72px;background:var(--glass-input);border:1px solid var(--rim-mid);border-radius:13px}
+body.dnsonic-tv .current-dns-toggle b{font-size:18px}body.dnsonic-tv .current-dns-toggle small{font-size:14px;color:var(--text-secondary)}
+body.dnsonic-tv .switch-control{transform:scale(1.15);transform-origin:center}
+body.dnsonic-tv .dns-test-actions{grid-column:2;grid-row:4;grid-template-columns:minmax(0,1fr) minmax(0,.55fr) 64px;margin:0;gap:12px}
+body.dnsonic-tv .btn{min-height:60px;padding:14px 22px;font-size:18px;font-weight:700;border-radius:12px;background:#a88755!important;border:1px solid #b99a6b!important;color:#17191d!important;box-shadow:none!important;transition:background .12s,border-color .12s,transform .12s!important}
+body.dnsonic-tv .btn.alt{background:var(--glass-pill)!important;border-color:var(--rim-mid)!important;color:var(--text-primary)!important}
+body.dnsonic-tv .dns-options-trigger{min-height:60px}
+body.dnsonic-tv .statgrid{grid-column:1;grid-row:4;margin:0;gap:12px}
+body.dnsonic-tv .stat{padding:15px 12px;border-radius:13px;background:var(--glass-input)!important;border:1px solid var(--rim-mid)!important;box-shadow:none!important}
+body.dnsonic-tv .stat strong{font-size:26px;color:var(--accent)}body.dnsonic-tv .stat small{font-size:14px;color:var(--text-secondary)}
+body.dnsonic-tv .bar{grid-column:1/-1;grid-row:5;margin-top:18px;height:8px;background:var(--glass-pill);border-radius:8px}
+body.dnsonic-tv .bar i{background:var(--accent)!important}
+body.dnsonic-tv .dns-tools-grid{grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+body.dnsonic-tv .dns-tool-card{padding:22px 24px;border-radius:18px;background:var(--glass-bg)!important;border:1px solid var(--rim-mid)!important;box-shadow:var(--shadow-lg)!important}
+body.dnsonic-tv .dns-tool-card .card-head h3{font-size:20px}
+body.dnsonic-tv .dns-change-btn{min-height:92px;padding:18px 22px;border-radius:13px;background:var(--glass-input)!important;border:1px solid var(--rim-mid)!important;box-shadow:none!important}
+body.dnsonic-tv .dns-change-btn .power{background:#292d34!important;border:1px solid #414751!important;color:var(--accent)!important;border-radius:12px}
+body.light.dnsonic-tv .dns-change-btn .power{background:#ece8df!important;border-color:#d8d0c2!important}
+body.dnsonic-tv .dns-change-btn.connected{border-color:#548b70!important;background:var(--glass-input)!important}
+body.dnsonic-tv .dns-change-btn .dns-btn-copy b{font-size:20px}body.dnsonic-tv .dns-change-btn .dns-btn-copy small{font-size:15px;color:var(--text-secondary)}
+body.dnsonic-tv .dns-vpn-state{font-size:15px;color:var(--text-secondary)}
+body.dnsonic-tv #dns>.card:last-of-type{padding:22px 24px;border-radius:18px;background:var(--glass-bg)!important;border:1px solid var(--rim-mid)!important;box-shadow:var(--shadow-lg)!important}
+body.dnsonic-tv #dns>.card:last-of-type .card-head h3{font-size:22px}
+body.dnsonic-tv #dnsSearch{height:58px;font-size:18px;padding:12px 18px;background:var(--glass-input)!important;border:1px solid var(--rim-mid)!important;border-radius:12px;color:var(--text-primary)}
+body.dnsonic-tv .result{min-height:66px;padding:14px 18px;border-radius:12px;background:var(--glass-input)!important;border:1px solid var(--rim-mid)!important;color:var(--text-primary);font-size:17px;margin:8px 0;box-shadow:none!important}
+body.dnsonic-tv .result small{font-size:14px;color:var(--text-secondary)}
+body.dnsonic-tv .dns-result.selected{border-color:var(--accent)!important;background:var(--glass-pill)!important}
+body.dnsonic-tv .dns-pick{font-size:14px!important;color:var(--accent)!important}
+body.dnsonic-tv .note{font-size:14px;line-height:1.6;color:var(--text-secondary)}
+body.dnsonic-tv .dns-modal{background:rgba(10,12,16,.78)!important;backdrop-filter:none!important}
+body.dnsonic-tv .dns-modal-panel{max-width:760px;max-height:88vh;padding:28px;border-radius:18px;background:var(--glass-bg-elevated)!important;border:1px solid var(--rim-mid)!important;box-shadow:0 22px 60px rgba(0,0,0,.4)!important}
+body.dnsonic-tv .dns-modal-panel h3{font-size:24px}
+body.dnsonic-tv .scan-option-row{padding:18px 12px;font-size:18px;border-color:var(--rim-mid)}body.dnsonic-tv .scan-option-row small{font-size:14px}
+body.dnsonic-tv .input{min-height:58px;font-size:18px;padding:14px 18px;background:var(--glass-input)!important;border:1px solid var(--rim-mid)!important;border-radius:12px;color:var(--text-primary)}
+body.dnsonic-tv button,body.dnsonic-tv input,body.dnsonic-tv [role="button"],body.dnsonic-tv .switch-control{outline-offset:5px}
+body.dnsonic-tv :focus{outline:none}
+body.dnsonic-tv :focus-visible{outline:3px solid var(--accent)!important;outline-offset:4px!important;box-shadow:0 0 0 5px rgba(197,163,107,.18)!important;position:relative;z-index:2}
+body.dnsonic-tv button:focus-visible,body.dnsonic-tv [role="button"]:focus-visible{transform:scale(1.025);}
+body.dnsonic-tv .dns-result:focus-visible{background:var(--glass-pill)!important;border-color:var(--accent)!important}
+body.dnsonic-tv .dns-modal-panel{overscroll-behavior:contain}
+body.dnsonic-tv .smallbtn{background:var(--glass-pill)!important;border:1px solid var(--rim-mid)!important;color:var(--text-primary);box-shadow:none!important;border-radius:10px}
+body.dnsonic-tv .trust-mark{color:var(--accent)}
+body.dnsonic-tv .recommend-card,body.dnsonic-tv .pair-box{background:var(--glass-input)!important;border:1px solid var(--rim-mid)!important;border-radius:12px;box-shadow:none!important}
+@media(max-width:1100px){body.dnsonic-tv .wrap{width:96vw;padding:20px}body.dnsonic-tv #dns>.card:first-child{grid-template-columns:1fr}body.dnsonic-tv .dns-test-actions,body.dnsonic-tv .statgrid{grid-column:1;grid-row:auto}}
+@media(max-width:760px){body.dnsonic-tv .dns-tools-grid{grid-template-columns:1fr}body.dnsonic-tv .top{padding:16px 18px}body.dnsonic-tv .brand{font-size:24px}body.dnsonic-tv .dns-test-actions{grid-template-columns:1fr 1fr 56px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body class="dnsonic-tv">
+
+<div class="ambient-canvas">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<main class="wrap">
+  
+  <!-- Floating Liquid Glass Header -->
+  <header class="top lg-surface">
+    <div class="brand-wrap">
+      <div class="brand-orb">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="brand">DNSonic</div>
+        <div class="sub" id="tagline">إدارة واختبار خوادم DNS</div>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="pill-btn" onclick="toggleLang()" id="langBtn">EN</button>
+      <button class="pill-btn" onclick="toggleTheme()" id="themeBtn">☀</button>
+    </div>
+  </header>
+
+  <!-- DNS SECTION -->
+  <div id="dns" class="section">
+    <div class="card lg-surface">
+      <div class="card-head">
+        <h3 data-i="dnsTitle">محلل DNS</h3>
+      </div>
+      <div class="muted" data-i="dnsDesc">اختبار استعلام DNS حقيقي عبر UDP/53 إلى example.com.</div>
+      <div class="current-dns-toggle">
+        <div class="copy"><b id="currentDnsTitle">خادم DNS الحالي</b><small id="currentDnsHint">إضافة DNS المستخدم حالياً إلى الفحص</small></div>
+        <label class="switch-control" aria-label="Current DNS"><input id="currentDnsSwitch" type="checkbox" onchange="toggleCurrentDns(this.checked)"><span></span></label>
+      </div>
+      <div class="row dns-test-actions">
+        <button class="btn" onclick="runDNS()" data-i="runAll">اختبار جميع الخوادم</button>
+        <button class="btn alt" onclick="stopTests()" data-i="stop">إيقاف</button>
+        <button class="btn alt dns-options-trigger" onclick="openScanOptions()" type="button" aria-label="خيارات الفحص" title="خيارات الفحص">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="statgrid">
+        <div class="stat"><strong id="dnsCount">0</strong><small data-i="servers">الخوادم</small></div>
+        <div class="stat"><strong id="dnsDone">0</strong><small data-i="tested">تم اختبارها</small></div>
+        <div class="stat"><strong id="dnsBest">—</strong><small data-i="best">أفضل استجابة</small></div>
+      </div>
+      <div class="bar"><i id="dnsBar"></i></div>
+    </div>
+
+    <div class="dns-modal" id="scanOptionsModal" onclick="if(event.target===this)closeScanOptions()">
+      <div class="dns-modal-panel scan-options-panel" role="dialog" aria-modal="true" aria-labelledby="scanOptionsTitle">
+        <div class="card-head"><h3 id="scanOptionsTitle" data-i="scanOptions">خيارات الفحص</h3><button class="smallbtn" onclick="closeScanOptions()" aria-label="Close">✕</button></div>
+        <p class="muted" data-i="scanOptionsHint">اختر مجموعات الخوادم التي تريد فحصها.</p>
+        <div class="scan-option-row"><div><b data-i="turkeyGroup">تركي</b><small data-i="turkeyHint">خوادم DNS التركية</small></div><label class="switch-control"><input id="scanTurkeySwitch" type="checkbox" checked onchange="setScanGroup('turkey',this.checked)"><span></span></label></div>
+        <div class="scan-option-row"><div><b data-i="syriaGroup">سوريا</b><small data-i="syriaHint">خوادم DNS السورية</small></div><label class="switch-control"><input id="scanSyriaSwitch" type="checkbox" checked onchange="setScanGroup('syria',this.checked)"><span></span></label></div>
+        <div class="scan-option-row"><div><b data-i="globalGroup">جلوبال</b><small data-i="globalHint">خوادم DNS العالمية</small></div><label class="switch-control"><input id="scanGlobalSwitch" type="checkbox" checked onchange="setScanGroup('global',this.checked)"><span></span></label></div>
+        <button class="btn" style="width:100%;margin-top:14px" onclick="closeScanOptions()" data-i="done">تم</button>
+      </div>
+    </div>
+
+    <div class="dns-tools-grid">
+      <div class="card lg-surface dns-tool-card">
+        <div class="card-head"><h3 data-i="dnsChanger">مغيّر DNS عبر VPN</h3><button class="smallbtn" onclick="openDnsModal()" data-i="manualAdd">إضافة DNS يدوي</button></div>
+        <button id="dnsVpnButton" class="dns-change-btn disconnected" onclick="toggleDnsVpn()" type="button" aria-label="اتصال DNS">
+          <span class="power" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M5.2 5.2a9.5 9.5 0 1 0 13.6 0"/></svg></span>
+          <span class="dns-btn-copy"><b id="dnsVpnAction">اتصال بخادم DNS</b><small id="dnsVpnCaption">اختر خادماً ثم اضغط اتصال</small></span>
+        </button>
+        <div id="dnsVpnState" class="dns-vpn-state">غير متصل</div>
+      </div>
+      <div class="card lg-surface dns-tool-card" id="dnsTrustCard">
+        <div class="card-head"><h3>فاحص موثوقية DNS</h3><span class="trust-mark">PTR · RDAP</span></div>
+        <div class="trust-intro">تحقق من مالك عنوان IP واسم PTR ومؤشرات تخصيص العنوان.</div>
+        <button id="dnsTrustButton" class="dns-change-btn trust-button" onclick="checkSelectedDnsTrust()" type="button" disabled>
+          <span class="power" aria-hidden="true">⌕</span>
+          <span class="dns-btn-copy"><b id="dnsTrustAction">افحص الخادم المحدد</b><small id="dnsTrustCaption">اختر خادماً من القائمة أولاً</small></span>
+        </button>
+        <div id="dnsTrustState" class="dns-vpn-state" aria-live="polite">لم يتم الفحص بعد</div>
+      </div>
+    </div>
+
+
+    <div class="dns-modal" id="dnsManualModal" onclick="if(event.target===this)closeDnsModal()">
+      <div class="dns-modal-panel">
+        <div class="card-head"><h3 data-i="manual">إضافة DNS يدوي</h3><button class="smallbtn" onclick="closeDnsModal()">✕</button></div>
+        <input class="input" id="dnsIp" placeholder="DNS IP (مثال 1.2.3.4)" dir="ltr">
+        <input class="input" id="dnsName" placeholder="اسم اختياري (مثال My DNS)">
+        <div class="row"><button class="btn" onclick="addDNS()" data-i="add">إضافة</button></div>
+        <div id="customDns" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="card lg-surface">
+      <div class="card-head"><h3 data-i="ranking">نتائج الخوادم</h3></div>
+      <input class="input" id="dnsSearch" placeholder="بحث عن IP أو اسم" oninput="renderDNS()">
+      <div id="dnsPair" class="pair-box"></div>
+      <p class="muted" style="margin:12px 2px 6px" data-i="pickDnsHint">اختر خادماً من القائمة لعرضه هنا، ثم افحص موثوقيته أو اتصل به يدوياً.</p>
+      <div id="dnsResults" style="margin-top:8px"></div>
+    </div>
+    <div class="note" data-i="dnsNote">الاختبار يقيس زمن استجابة استعلام DNS؛ قد تمنع بعض الشبكات أو الخوادم هذا النوع من الاستعلام.</div>
+  </div>
+
+
+</main>
+
+<script>
+const turkish=["5.133.102.199","5.180.184.46","5.188.190.35","31.169.76.32","31.210.69.170","31.210.69.172","45.11.97.247","45.84.221.12","45.94.169.151","45.149.24.102","45.149.24.126","45.149.24.227","45.194.74.90","45.194.74.114","45.194.74.119","62.3.12.247","80.253.255.40","82.222.49.190","84.38.241.202","84.51.39.131","85.153.171.78","87.76.138.29","87.76.138.36","88.255.10.190","89.45.94.45","89.251.21.3","89.251.21.20","89.251.21.154","89.251.21.157","89.251.21.171","89.251.21.221","89.252.155.70","91.93.0.177","91.93.47.158","91.93.51.145","92.44.163.22","92.45.55.179","92.45.122.212","95.0.24.60","95.0.29.82","95.0.74.118","95.0.135.137","95.0.135.158","95.0.169.185","95.0.213.182","95.3.26.86","95.3.38.174","95.173.160.109","95.173.165.222","95.173.191.72","95.173.191.73","138.124.107.211","141.11.109.236","149.34.192.60","149.34.213.192","149.34.213.193","149.34.215.152","149.34.222.124","159.253.80.158","164.37.236.193","176.43.5.25","176.53.10.139","176.88.15.66","176.88.191.235","176.236.226.166","176.236.227.110","185.28.3.130","185.126.218.194","185.135.99.14","185.168.153.212","185.184.208.159","185.190.17.254","185.208.102.16","185.218.219.134","185.218.219.142","188.132.155.175","188.132.232.38","188.132.232.196","188.132.232.197","194.62.52.180","195.87.105.170","195.142.194.250","195.142.195.226","195.142.250.56","195.155.99.46","195.175.15.182","195.175.49.10","195.175.74.10","195.175.209.130","195.214.188.218","201.4.64.7","201.4.64.227","201.4.65.12","201.4.65.46","201.4.65.71","201.4.65.76","201.4.65.81","201.4.65.84","201.4.65.176","201.4.65.179","201.4.69.5","201.4.69.41","201.4.69.101","201.4.69.107","201.4.69.179","201.4.69.180","201.4.69.243","201.4.71.40","201.4.71.41","201.4.71.52","201.4.71.165","201.4.71.208","201.4.71.209","201.4.71.211","202.78.174.111","205.234.123.40","205.234.123.53","212.64.215.29","212.68.54.221","212.108.154.57","212.156.130.186","212.174.17.65","212.174.49.59","212.174.120.250","212.174.144.44","212.175.50.71","212.175.114.247","213.74.28.51","213.74.174.155","213.153.175.250","213.153.184.250","222.167.236.30","222.167.236.81","222.167.236.134","222.167.236.176","222.167.236.250","222.167.236.251","31.7.36.36","31.7.37.37","88.248.51.121","88.249.41.163","31.206.52.78","46.221.14.44","213.14.11.162","213.14.11.164","213.74.195.52","176.53.10.136","194.27.192.5","194.27.192.6","91.93.58.175","95.173.168.180","195.21.58.113","85.105.81.252","78.186.60.77","85.102.10.64","81.213.148.253","193.192.113.146","176.235.135.204","45.12.55.56","88.250.238.6","45.74.158.158","94.138.192.35","91.93.150.194","91.93.102.43","84.51.27.194","46.45.187.184","92.45.59.195"];
+const globalDns=[
+["Google","8.8.8.8"],["Google","8.8.4.4"],["Cloudflare","1.1.1.1"],["Cloudflare","1.0.0.1"],
+["Quad9","9.9.9.9"],["Quad9","149.112.112.112"],["OpenDNS","208.67.222.222"],["OpenDNS","208.67.220.220"],
+["AdGuard","94.140.14.14"],["AdGuard","94.140.15.15"],["Control D","76.76.2.0"],["Control D","76.76.10.0"],
+["CleanBrowsing","185.228.168.9"],["CleanBrowsing","185.228.169.9"],["Level3","4.2.2.1"],["Level3","4.2.2.2"],
+["DNS.WATCH","84.200.69.80"],["DNS.WATCH","84.200.70.40"],["Comodo","8.26.56.26"],["Comodo","8.20.247.20"],
+["Yandex","77.88.8.8"],["Yandex","77.88.8.1"],["Neustar","156.154.70.1"],["Neustar","156.154.71.1"],
+["Turkey","213.74.0.1"],["Turkey","213.74.1.1"],
+["Syria","91.144.22.198"],["Syria","82.137.245.41"],["Syria","82.137.250.45"],
+["Syria","95.159.63.33"],["Syria","178.253.103.88"],["Syria","5.134.255.230"],
+["Syria","188.133.108.132"],["Syria","82.137.244.23"],["Syria","82.137.245.66"],
+["Syria","82.137.250.18"],["Syria","91.144.22.21"],
+["Syria","178.253.100.4"],["Syria","89.43.132.136"],["Syria","94.252.181.134"],
+["Syria","94.252.181.135"],["Syria","188.160.0.221"],["Syria","188.160.0.222"]
+];
+
+let custom=JSON.parse(localStorage.customDns||"[]"), results={},busy=false,stopFlag=false,history=JSON.parse(localStorage.history||"[]"),report="",currentDnsIp="",currentDnsEnabled=localStorage.currentDnsEnabled==="1";
+const $=id=>document.getElementById(id);
+const keys=["home","dns","mtu","packet","speed","devices","wifi","chwidth","channel","report","history","settings"];
+const labels={
+  ar:["الرئيسية","DNS","MTU","فقدان الحزم","السرعة","الأجهزة","Wi-Fi","عرض القناة","أفضل قناة","التقرير","السجل","الإعدادات"],
+  en:["Home","DNS","MTU","Packet Loss","Speed","Devices","Wi-Fi","Channel Width","Best Channel","Report","History","Settings"]
+};
+const dockLabels={
+  ar:["الرئيسية","DNS","MTU","السرعة","الأدوات"],
+  en:["Home","DNS","MTU","Speed","More"]
+};
+const tileSubs={
+  ar:{dns:"أسرع خادم استجابة",mtu:"حجم الحزمة الأمثل",packet:"استقرار الاتصال",speed:"قياس التحميل والرفع",devices:"كشف المتصلين",wifi:"قوة الإشارة والتردد",chwidth:"اختيار عرض القناة الأنسب",channel:"اكتشاف أقل القنوات ازدحاماً",report:"تصدير ومشاركة",history:"نتائجك السابقة",settings:"اللغة والمظهر"},
+  en:{dns:"Fastest resolver",mtu:"Optimal packet size",packet:"Stability & jitter",speed:"Download & upload",devices:"Local LAN scan",wifi:"Signal & frequency",chwidth:"Find the most suitable channel width",channel:"Find the least congested channel",report:"Export & share",history:"Past benchmarks",settings:"Language & theme"}
+};
+
+const svgIcons={
+  dns:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  mtu:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>`,
+  packet:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  speed:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>`,
+  devices:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+  wifi:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+  chwidth:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9M9 20V4M15 20v-7M21 20V7"/><path d="M1 20h22"/></svg>`,
+  channel:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v2M22 12h-2M12 22v-2M2 12h2"/></svg>`,
+  report:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  history:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  settings:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+};
+
+const dict={
+ar:{tagline:"تحليل الشبكة والإنترنت",welcome:"كل ما تحتاجه لفحص شبكتك",desc:"أدوات عملية لتحليل DNS وMTU والسرعة واستقرار الاتصال وإشارة Wi-Fi.",quickTitle:"ملخص الشبكة",dnsTitle:"محلل DNS",dnsDesc:"اختبار استعلام DNS حقيقي عبر UDP/53 إلى example.com.",runAll:"اختبار جميع الخوادم",currentDns:"خادم DNS الحالي",currentDnsHint:"إضافة DNS المستخدم حالياً إلى الفحص",locationWarning:"تنبيه: هذه الخدمة لا تعمل دون تشغيل خدمة الموقع في الهاتف. يرجى تفعيل الموقع.",stop:"إيقاف",servers:"الخوادم",tested:"تم اختبارها",best:"أفضل استجابة",manual:"إضافة DNS يدوي",manualAdd:"إضافة يدوي",dnsChanger:"مغيّر DNS عبر VPN",chooseDns:"اختر خادم DNS للاتصال",pickDnsHint:"اختر خادماً من القائمة لعرضه هنا، ثم افحص موثوقيته أو اتصل به يدوياً.",connect:"اتصال",disconnect:"قطع الاتصال",vpnDisconnected:"غير متصل",vpnConnecting:"جارٍ الاتصال بخادم DNS...",vpnConnected:"متصل عبر VPN محلي",vpnError:"تعذر تشغيل اتصال DNS VPN",add:"إضافة",ranking:"نتائج الخوادم",dnsNote:"الاختبار يقيس زمن استجابة استعلام DNS؛ قد تمنع بعض الشبكات أو الخوادم هذا النوع من الاستعلام.",mtuTitle:"مختبر MTU",start:"ابدأ الاختبار",mtuNote:"أفضل قيمة لمسار الاتصال إلى الهوست المختار؛ لا يغيّر التطبيق إعداد الراوتر. قد لا تدعم بعض إصدارات أندرويد اختبار DF.",packetTitle:"اختبار فقدان الحزم",speedTitle:"اختبار سرعة الإنترنت",speedNote:"يتطلب الاختبار اتصالاً بخدمة قياس خارجية ونقل بيانات فعلية.",refresh:"تحديث المعلومات",packetCountLabel:"عدد الحزم في الاختبار",devicesTitle:"الأجهزة المتصلة",scan:"فحص الشبكة المحلية",wifiTitle:"تحليل إشارة Wi-Fi",widthTitle:"محلل عرض القناة (Channel Width)",widthDesc:"يفحص تردد الشبكة وقوة الإشارة وسرعة الربط وازدحام الجيران لتقدير عرض القناة المناسب.",analyzeSpectrum:"فحص الطيف وتحليل عرض القناة",widthCompare:"مقارنة عروض القناة",widthCaveat:"التوصية تقديرية من نتائج المسح المتاحة، والدعم النهائي يعتمد على الراوتر والمنطقة التنظيمية.",channelTitle:"مستشار أفضل قناة Wi-Fi",channelDesc:"يقارن القنوات المتاحة بحسب قوة الشبكات المجاورة والتداخل المتوقع.",scanChannels:"مسح الشبكات واختيار أفضل قناة",channelMap:"خريطة ازدحام القنوات",channelCaveat:"التوصية لا تغيّر إعداد الراوتر تلقائياً؛ اضبط القناة يدوياً من لوحة تحكم الراوتر.",reportTitle:"تقرير الشبكة",makeReport:"إنشاء التقرير",share:"مشاركة التقرير",historyTitle:"سجل الاختبارات",clear:"مسح السجل",settingsTitle:"الإعدادات",settingsDesc:"اللغة والمظهر محفوظان على الجهاز.",themeColorTitle:"لون السمة",themeColorDesc:"اختر لوناً ينسجم مع تأثير Liquid Glass.",customEmpty:"لا توجد خوادم يدوية بعد.",added:"تمت الإضافة",badIP:"عنوان IP غير صالح",name:"اسم",delete:"حذف",noData:"لا توجد نتائج بعد.",working:"جارٍ الاختبار...",saved:"تم حفظ النتيجة في السجل.",scanOptions:"خيارات الفحص",scanOptionsHint:"اختر مجموعات الخوادم التي تريد فحصها.",turkeyGroup:"تركي",turkeyHint:"خوادم DNS التركية",syriaGroup:"سوري",syriaHint:"خوادم DNS السورية",globalGroup:"عالمي",globalHint:"خوادم DNS العالمية",done:"تم",noGroups:"فعّل مجموعة واحدة على الأقل لبدء الفحص."},
+en:{tagline:"Network & Internet Analysis",welcome:"Everything you need to test your network",desc:"Practical tools for DNS, MTU, speed, connection stability and Wi-Fi signal analysis.",quickTitle:"Network overview",dnsTitle:"DNS Analyzer",dnsDesc:"Real DNS query test over UDP/53 to example.com.",runAll:"Test all DNS servers",currentDns:"Current DNS",currentDnsHint:"Include the DNS currently used by your network",locationWarning:"Warning: This feature requires Location services to be enabled on your phone.",stop:"Stop",servers:"Servers",tested:"Tested",best:"Best response",manual:"Add custom DNS",manualAdd:"Add manually",dnsChanger:"DNS Changer via VPN",chooseDns:"Choose a DNS server",pickDnsHint:"Select a server below, then review it or connect manually.",connect:"Connect",disconnect:"Disconnect",vpnDisconnected:"Disconnected",vpnConnecting:"Connecting to DNS server...",vpnConnected:"Connected through local VPN",vpnError:"Could not start DNS VPN",add:"Add",ranking:"Server results",dnsNote:"Measures DNS query response time; some networks or servers may block these queries.",mtuTitle:"MTU Analyzer",start:"Start test",mtuNote:"Best value for the route to the selected host; router settings are not changed. DF testing may be restricted on some Android versions.",packetTitle:"Packet Loss Test",speedTitle:"Internet Speed Test",speedNote:"Requires an external measurement service and real data transfer.",refresh:"Refresh information",packetCountLabel:"Packets per test",devicesTitle:"Connected Devices",scan:"Scan local network",wifiTitle:"Wi-Fi Signal Analyzer",widthTitle:"Channel Width Analyzer",widthDesc:"Analyze band, signal, link speed and nearby network congestion to estimate a suitable width.",analyzeSpectrum:"Scan spectrum & analyze width",widthCompare:"Channel width comparison",widthCaveat:"This is an estimate from visible scan results. Actual support depends on your router and regulatory domain.",channelTitle:"Best Wi-Fi Channel Advisor",channelDesc:"Compare available channels by neighboring signal strength and estimated interference.",scanChannels:"Scan networks & find best channel",channelMap:"Channel congestion map",channelCaveat:"This recommendation does not change router settings. Apply it manually in your router control panel.",reportTitle:"Network Report",makeReport:"Generate report",share:"Share report",historyTitle:"Test History",clear:"Clear history",settingsTitle:"Settings",settingsDesc:"Language and theme are saved on this device.",themeColorTitle:"Theme color",themeColorDesc:"Choose an accent that complements the Liquid Glass look.",customEmpty:"No custom DNS servers yet.",added:"Added",badIP:"Invalid IP address",name:"Name",delete:"Delete",noData:"No results yet.",working:"Testing...",saved:"Result saved to history.",scanOptions:"Scan options",scanOptionsHint:"Choose which server groups to include in the scan.",turkeyGroup:"Turkey",turkeyHint:"Turkish DNS servers",syriaGroup:"Syria",syriaHint:"Syrian DNS servers",globalGroup:"Global",globalHint:"Global DNS servers",done:"Done",noGroups:"Enable at least one group to start scanning."}
+};
+
+let lang=localStorage.lang||"ar",theme=localStorage.theme||"dark",accentTheme=localStorage.accentTheme||"cyan",activeSection="dns";
+function t(k){return dict[lang][k]||k}
+
+function applyPrefs(){
+  document.body.classList.toggle("light",theme==="light");
+  applyAccentTheme();
+  if($("currentDnsTitle"))$("currentDnsTitle").textContent=t("currentDns");
+  if($("currentDnsHint"))$("currentDnsHint").textContent=t("currentDnsHint");
+  const metaTheme=document.querySelector('meta[name="theme-color"]');
+  if(metaTheme)metaTheme.setAttribute("content",theme==="light"?"#e2eaf4":"#050b16");
+  if(window.AndroidBridge&&AndroidBridge.setAppTheme){try{AndroidBridge.setAppTheme(theme);}catch(e){}}
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  if($("langBtn"))$("langBtn").textContent=lang==="ar"?"EN":"عربي";
+  if($("themeBtn"))$("themeBtn").textContent=theme==="dark"?"☀":"☾";
+  if($("tagline"))$("tagline").textContent=lang==="ar"?"إدارة واختبار خوادم DNS":"DNS Server Manager & Tester";
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  renderCustom();
+}
+
+function applyAccentTheme(){
+  const allowed=["cyan","blue","purple","red","green","orange","pink"];
+  if(!allowed.includes(accentTheme))accentTheme="cyan";
+  document.body.dataset.accent=accentTheme;
+  document.querySelectorAll("[data-accent-choice]").forEach(button=>{
+    const active=button.dataset.accentChoice===accentTheme;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",active?"true":"false");
+  });
+}
+function selectAccentTheme(name){
+  accentTheme=name;
+  localStorage.accentTheme=accentTheme;
+  applyAccentTheme();
+}
+function toggleLang(){lang=lang==="ar"?"en":"ar";localStorage.lang=lang;applyPrefs()}
+function toggleTheme(){theme=theme==="dark"?"light":"dark";localStorage.theme=theme;applyPrefs()}
+
+function show(id){
+  if(!keys.includes(id))id="home";
+  activeSection=id;
+  toggleMoreSheet(false);
+  keys.forEach(k=>$(k).classList.toggle("active",k===id));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("btn",b.dataset.page===id));
+  syncDockToSection(id);
+  renderMoreSheet();
+  if(id==="history")renderHistory();
+  if(id==="wifi")loadWifi();
+  if(id==="channel" && window.AndroidBridge && AndroidBridge.checkLocationServices)AndroidBridge.checkLocationServices();
+}
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&activeSection==="channel"&&window.AndroidBridge&&AndroidBridge.checkLocationServices)AndroidBridge.checkLocationServices()});
+function goHome(){show("home");}
+
+function renderNav(){
+  $("nav").innerHTML=keys.map((k,i)=>`<button class="smallbtn" data-page="${k}" onclick="show('${k}')">${labels[lang][i]}</button>`).join("");
+}
+
+function renderTiles(){
+  let names=labels[lang];
+  $("tiles").innerHTML=keys.slice(1).map((k,i)=>`
+    <button class="tile" onclick="show('${k}')">
+      <div class="tile-icon">${svgIcons[k]||""}</div>
+      <div>
+        <b>${names[i+1]}</b>
+        <small>${tileSubs[lang][k]||""}</small>
+      </div>
+    </button>
+  `).join("");
+}
+
+function renderMoreSheet(){
+  const moreKeys=["packet","devices","wifi","chwidth","channel","report","history","settings"];
+  $("sheetGrid").innerHTML=moreKeys.map(k=>{
+    const idx=keys.indexOf(k);
+    const isAct=activeSection===k?"active":"";
+    return `<button class="sheet-btn ${isAct}" onclick="show('${k}')">${svgIcons[k]||""}<span>${labels[lang][idx]}</span></button>`;
+  }).join("");
+}
+
+function toggleMoreSheet(open){
+  $("sheetBackdrop").classList.toggle("open",open);
+  $("moreSheet").classList.toggle("open",open);
+  if(open) syncDockIndex(4);
+  else syncDockToSection(activeSection);
+}
+
+/* Liquid Glass Dock Physics & Scrubbing (Tap + Drag Differentiated) */
+const dockTabs=["home","dns","mtu","speed","more"];
+let currentDockIdx=0;
+
+function syncDockToSection(sec){
+  const idx=dockTabs.indexOf(sec);
+  syncDockIndex(idx>=0?idx:4);
+}
+
+function syncDockIndex(idx,stretchScale=1){
+  currentDockIdx=idx;
+  const pill=$("liquidPill");
+  const items=document.querySelectorAll(".dock-item");
+  items.forEach((el,i)=>el.classList.toggle("active",i===idx));
+  if(pill){
+    pill.style.transform=`translateX(${idx*100}%) scaleX(${stretchScale})`;
+  }
+}
+
+(function initLiquidDock(){
+  const dock=$("liquidDock");
+  const pill=$("liquidPill");
+  if(!dock||!pill)return;
+  let pointerDown=false,isDragging=false,startX=0,lastX=0;
+
+  function getPos(clientX){
+    const rect=dock.getBoundingClientRect();
+    const innerW=rect.width-12;
+    const x=Math.max(0,Math.min(innerW,clientX-rect.left-6));
+    const slotW=innerW/5;
+    const rawIdx=x/slotW;
+    const clampedIdx=Math.max(0,Math.min(4,rawIdx-0.5));
+    const nearest=Math.max(0,Math.min(4,Math.floor(rawIdx)));
+    return {clampedIdx,nearest};
+  }
+
+  dock.addEventListener("pointerdown",e=>{
+    pointerDown=true;
+    isDragging=false;
+    startX=e.clientX;
+    lastX=e.clientX;
+  });
+
+  dock.addEventListener("pointermove",e=>{
+    if(!pointerDown)return;
+    const totalDx=Math.abs(e.clientX-startX);
+    if(!isDragging && totalDx>8){
+      isDragging=true;
+      dock.classList.add("dragging");
+      try{dock.setPointerCapture(e.pointerId);}catch(_){}
+    }
+    if(!isDragging)return;
+    const vx=Math.abs(e.clientX-lastX);
+    lastX=e.clientX;
+    const stretch=Math.min(1.24,1+vx*0.008);
+    const {clampedIdx,nearest}=getPos(e.clientX);
+    pill.style.transform=`translateX(${clampedIdx*100}%) scaleX(${stretch})`;
+    document.querySelectorAll(".dock-item").forEach((el,i)=>el.classList.toggle("active",i===nearest));
+  });
+
+  function endDrag(e){
+    if(!pointerDown)return;
+    pointerDown=false;
+    if(isDragging){
+      isDragging=false;
+      dock.classList.remove("dragging");
+      const {nearest}=getPos(e.clientX);
+      const target=dockTabs[nearest];
+      if(target==="more") toggleMoreSheet(true);
+      else show(target);
+    }
+  }
+
+  dock.addEventListener("pointerup",endDrag);
+  dock.addEventListener("pointercancel",endDrag);
+})();
+
+/* Specular Glint Tracking on Glass Cards */
+document.addEventListener("pointermove",e=>{
+  const card=e.target.closest(".lg-surface");
+  if(!card)return;
+  const r=card.getBoundingClientRect();
+  card.style.setProperty("--mx",(e.clientX-r.left)+"px");
+  card.style.setProperty("--my",(e.clientY-r.top)+"px");
+},{passive:true});
+
+function updateQuickOverview(){
+  if(!history.length||!$("quick"))return;
+  const latest=history.slice(0,3).map(h=>`<div class="result" style="margin:5px 0;padding:9px 11px"><span><b>${h.type}</b><br><small>${h.date}</small></span><span class="good" style="font-weight:700">${h.detail}</span></div>`).join("");
+  $("quick").innerHTML=latest;
+}
+
+/* Core Network Logic (Preserved 100%) */
+function allServers(){
+  let a=[];
+  if(currentDnsEnabled && validIP(currentDnsIp))a.push({ip:currentDnsIp,name:lang==="ar"?"خادم DNS الحالي":"Current DNS",currentDns:true});
+  turkish.forEach(ip=>a.push({ip,name:"Turkey"}));
+  globalDns.forEach(x=>a.push({name:x[0],ip:x[1]}));
+  custom.forEach(x=>a.push({...x,custom:true}));
+  let seen=new Set();
+  return a.filter(x=>{if(seen.has(x.ip))return false;seen.add(x.ip);return true});
+}
+
+const scanGroups={
+  turkey:localStorage.scanGroupTurkey!=="0",
+  syria:localStorage.scanGroupSyria!=="0",
+  global:localStorage.scanGroupGlobal!=="0"
+};
+function openScanOptions(){
+  $("scanTurkeySwitch").checked=scanGroups.turkey;
+  $("scanSyriaSwitch").checked=scanGroups.syria;
+  $("scanGlobalSwitch").checked=scanGroups.global;
+  $("scanOptionsModal").classList.add("open");
+}
+function closeScanOptions(){$("scanOptionsModal").classList.remove("open");}
+function setScanGroup(group,enabled){
+  if(!(group in scanGroups))return;
+  scanGroups[group]=!!enabled;
+  const key={turkey:"scanGroupTurkey",syria:"scanGroupSyria",global:"scanGroupGlobal"}[group];
+  localStorage[key]=enabled?"1":"0";
+  // Keep the visible DNS list in sync with the scan-group switches.
+  // Re-enabling a group restores its servers; the next scan includes them again.
+  renderDNS();
+  $("dnsCount").textContent=serversForScan().length;
+}
+function serversForScan(){
+  return allServers().filter(x=>{
+    if(x.currentDns||x.custom)return true;
+    if(x.name==="Syria")return scanGroups.syria;
+    if(x.name==="Turkey"||turkish.includes(x.ip))return scanGroups.turkey;
+    return scanGroups.global;
+  });
+}
+
+function toggleCurrentDns(enabled){
+  currentDnsEnabled=!!enabled;localStorage.currentDnsEnabled=enabled?"1":"0";
+  if(!enabled){renderDnsChoices();renderDNS();$("dnsCount").textContent=serversForScan().length;return;}
+  if(window.AndroidBridge&&AndroidBridge.getCurrentDns)AndroidBridge.getCurrentDns();
+  else{currentDnsEnabled=false;localStorage.currentDnsEnabled="0";$("currentDnsSwitch").checked=false;alert(lang==="ar"?"تعذر قراءة خادم DNS الحالي في هذه النسخة.":"Could not read the current DNS on this build.");}
+}
+window.currentDnsCb=(ip)=>{
+  if(!validIP(String(ip||""))){currentDnsEnabled=false;localStorage.currentDnsEnabled="0";$("currentDnsSwitch").checked=false;alert(lang==="ar"?"لم يتمكن الهاتف من تحديد خادم DNS الحالي.":"The phone could not determine the current DNS server.");}
+  else currentDnsIp=String(ip);
+  renderDnsChoices();renderDNS();$("dnsCount").textContent=serversForScan().length;
+};
+window.locationServicesCb=(enabled)=>{
+  const warning=$("channelLocationWarning");if(!warning)return;
+  warning.hidden=!!enabled;warning.textContent=t("locationWarning");
+};
+function validIP(ip){return /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/.test(ip)}
+
+function addDNS(){
+  let ip=$("dnsIp").value.trim(),name=$("dnsName").value.trim();
+  if(!validIP(ip)){alert(t("badIP"));return}
+  if(allServers().some(x=>x.ip===ip)){alert("DNS already exists");return}
+  custom.push({ip,name:name||"Custom DNS"});
+  localStorage.customDns=JSON.stringify(custom);
+  $("dnsIp").value="";$("dnsName").value="";
+  renderCustom();
+  renderDnsChoices();
+  closeDnsModal();
+  $("dnsCount").textContent=serversForScan().length;
+}
+
+function delDNS(ip){
+  custom=custom.filter(x=>x.ip!==ip);
+  localStorage.customDns=JSON.stringify(custom);
+  renderCustom();
+  renderDnsChoices();
+  renderDNS();
+  $("dnsCount").textContent=serversForScan().length;
+}
+
+function renderCustom(){
+  $("customDns").innerHTML=custom.length?custom.map(x=>`<div class="result"><span><b>${x.name||"Custom DNS"}</b> · ${x.ip}</span><button class="smallbtn" onclick="delDNS('${x.ip}')">${t("delete")}</button></div>`).join(""):`<p class="muted" style="margin:0">${t("customEmpty")}</p>`;
+}
+
+function openDnsModal(){$("dnsManualModal").classList.add("open");}
+function closeDnsModal(){$("dnsManualModal").classList.remove("open");}
+function renderDnsChoices(){
+  const list=allServers();
+  const previous=localStorage.selectedDns||"";
+  if(previous && !list.some(x=>x.ip===previous))localStorage.removeItem("selectedDns");
+  paintSelectedDns();
+}
+function saveDnsSelection(ip){localStorage.selectedDns=ip;dnsTrustCache=null;paintSelectedDns();}
+window.dnsSingleCb=(ip,ms)=>{
+  results[ip]={ms};
+  renderDNS();
+};
+function selectedDnsServer(){const ip=localStorage.selectedDns||"";return allServers().find(x=>x.ip===ip)||null;}
+function paintSelectedDns(){
+  const x=selectedDnsServer(),ip=x?.ip||"";
+  const trustButton=$("dnsTrustButton");if(trustButton)trustButton.disabled=!x;
+  const cap=$("dnsTrustCaption");if(cap)cap.textContent=x?ip:(lang==="ar"?"اختر خادماً من القائمة أولاً":"Select a server first");
+}
+function paintDnsVpn(connected,ip){
+  const btn=$("dnsVpnButton"),action=$("dnsVpnAction"),caption=$("dnsVpnCaption"),state=$("dnsVpnState");
+  if(!btn)return;
+  btn.classList.toggle("connected",!!connected);
+  btn.classList.toggle("disconnected",!connected);
+  action.textContent=connected?(lang==="ar"?"قطع الاتصال":"Disconnect"):(lang==="ar"?"اتصال بخادم DNS":"Connect to DNS");
+  caption.textContent=connected?ip:(lang==="ar"?"اضغط للاتصال بالخادم المحدد من النتائج بالأسفل":"Tap to connect to the server selected in the results below");
+  btn.setAttribute("aria-label",action.textContent);
+  state.textContent=connected?t("vpnConnected")+" · "+ip:t("vpnDisconnected");
+  btn.dataset.connected=connected?"1":"0";
+  btn.dataset.connectedIp=connected?(ip||""):"";
+}
+function toggleDnsVpn(){
+  const btn=$("dnsVpnButton"),connected=btn.dataset.connected==="1",activeIp=btn.dataset.connectedIp||"";
+  const ip=localStorage.selectedDns||"";
+  if(connected&&activeIp===ip){AndroidBridge.stopDnsVpn();paintDnsVpn(false,"");return;}
+  if(!validIP(ip)){alert(lang==="ar"?"اختر خادم DNS من القائمة أولاً":"Select a DNS server first");return;}
+  $("dnsVpnState").textContent=t("vpnConnecting")+" · "+ip;
+  AndroidBridge.requestDnsVpn(ip);
+}
+function selectDnsForVpn(ip){
+  if(!validIP(ip))return;
+  saveDnsSelection(ip);
+  renderDNS();
+  if($("dnsTrustState"))$("dnsTrustState").textContent=lang==="ar"?"لم يتم فحص هذا الخادم بعد":"This server has not been checked yet";
+  if($("dnsVpnButton").dataset.connected!=="1")$("dnsVpnState").textContent=lang==="ar"?"تم تحديد الخادم؛ اضغط اتصال عند الرغبة":"Server selected; connect when ready";
+}
+
+window.dnsVpnStateCb=(connected,ip,error)=>{
+  if(error){$("dnsVpnState").textContent=t("vpnError")+": "+error;paintDnsVpn(false,"");return;}
+  paintDnsVpn(!!connected,ip||"");
+};
+
+const TRUST_KNOWN={};
+[["Cloudflare","1.1.1.1 1.0.0.1 1.1.1.2 1.0.0.2 1.1.1.3 1.0.0.3"],["Google Public DNS","8.8.8.8 8.8.4.4"],["Quad9","9.9.9.9 149.112.112.112 9.9.9.10 149.112.112.10 9.9.9.11 149.112.112.11"],["OpenDNS (Cisco)","208.67.222.222 208.67.220.220 208.67.222.123 208.67.220.123"],["AdGuard DNS","94.140.14.14 94.140.15.15"],["CleanBrowsing","185.228.168.9 185.228.169.9"],["Comodo Secure DNS","8.26.56.26 8.20.247.20"],["Yandex DNS","77.88.8.8 77.88.8.1"],["Verisign","64.6.64.6 64.6.65.6"],["Hurricane Electric","74.82.42.42"],["Level 3 (Lumen)","4.2.2.1 4.2.2.2 4.2.2.3 4.2.2.4"],["Superonline (تم التحقق يدوياً)","213.74.0.1 213.74.1.1"]].forEach(([n,ips])=>ips.split(" ").forEach(ip=>TRUST_KNOWN[ip]=n));
+const TRUST_DB=[
+["Cloudflare","g",["cloudflare"]],["Quad9","g",["quad9","quad 9","woodynet","packet clearing house"]],["OpenDNS","g",["opendns"]],["AdGuard","g",["adguard"]],["CleanBrowsing","g",["cleanbrowsing"]],["Comodo / Sectigo","g",["comodo","sectigo"]],["Lumen / Level 3","g",["level 3","level3","lumen","centurylink"]],["Yandex","g",["yandex"]],["Verisign","g",["verisign"]],["NextDNS","g",["nextdns"]],["Control D","g",["control d","controld"]],["Mullvad","g",["mullvad"]],["Hurricane Electric","g",["hurricane electric"]],["Neustar / UltraDNS","g",["neustar","ultradns"]],["DNS.SB","g",["dns.sb"]],["TWNIC Quad101","g",["twnic"]],["Alibaba DNS","g",["alibaba","alidns"]],["Deutsche Telekom","g",["deutsche telekom"]],["Turkcell / Superonline","t",["turkcell","superonline","tellcom"]],["Türk Telekom / TTNet","t",["turk telekom","türk telekom","ttnet","turktelekom"]],["TurkNet","t",["turknet"]],["Vodafone Türkiye","t",["vodafone"]],["Türksat / Kablonet","t",["turksat","türksat","kablonet"]],["Millenicom","t",["millenicom"]],["D-Smart / Netspeed","t",["d-smart","netspeed"]],["ULAKBİM / TÜBİTAK","t",["ulakbim","tubitak","tübitak"]],["Syrian Telecom (المؤسسة السورية للاتصالات)","s",["syrian telecom","syriantelecom","ste pdn","ext-pdn-ste"]],["Syriatel","s",["syriatel"]],["MTN Syria","s",["mtn syria","mtnsyria","mtn gprs"]],["SCS-NET (الجمعية العلمية السورية للمعلوماتية)","s",["scs-net","scs net","syrian computer society"]],["AYA Internet","s",["aya internet","aya for internet"]],["Tarassul","s",["tarassul"]],["INET Syria","s",["inet internet service"]],["High Speed for Internet Services","s",["high speed for internet"]],["RCell","s",["rcell"]],["Omniya","s",["omniya"]],["Tawasol Nas","s",["tawasol nas"]],["Sama Group","s",["sama group"]],["Google (سحابة)","c",["google"]],["Amazon AWS (سحابة)","c",["amazon"]],["Microsoft Azure (سحابة)","c",["microsoft"]]
+];
+const TRUST_GL={g:"شركة DNS/إنترنت عالمية",t:"مزوّد تركي معروف",s:"مزوّد سوري معروف",c:"سحابة تؤجَّر لعملاء"};
+const TRUST_RES=/dynamic|[.-]dyn[.-]|dsl|pppoe|dial|pool|broadband|cust|resid|cable|dhcp|client|ftth|gpon|fttx|hfc/i;
+const TRUST_CUST=/assigned pa|sub-allocated|partitioned|reassign|reallocat/i;
+const trustNorm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+const trustRx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+TRUST_DB.forEach(c=>c[3]=new RegExp("(^|[^a-z0-9])("+c[2].map(k=>trustRx(trustNorm(k))).join("|")+")"));
+const trustFind=s=>TRUST_DB.find(c=>c[3].test(s));
+const trustNum=ip=>ip.split(".").reduce((a,b)=>a*256+ +b,0);
+function trustPrivate(ip){const a=ip.split(".").map(Number);return a[0]===0||a[0]===10||a[0]===127||a[0]>=224||(a[0]===172&&a[1]>=16&&a[1]<=31)||(a[0]===192&&a[1]===168)||(a[0]===169&&a[1]===254)||(a[0]===100&&a[1]>=64&&a[1]<=127)}
+async function trustFetch(url,ms=9000){for(let i=0;i<2;i++){const c=new AbortController(),timer=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(r.ok)return await r.json();if(r.status!==429&&r.status<500)return null;}catch(e){}finally{clearTimeout(timer)}if(i===0)await new Promise(r=>setTimeout(r,900));}return null;}
+async function trustPtr(ip){const d=await trustFetch("https://dns.google/resolve?name="+ip.split(".").reverse().join(".")+".in-addr.arpa&type=PTR");if(!d)return{name:"",failed:true};const a=(d.Answer||[]).find(x=>x.type===12);return{name:a?a.data.replace(/\.$/,""):"",failed:false};}
+async function trustForward(name,ip){const d=await trustFetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type=A");const a=((d&&d.Answer)||[]).filter(x=>x.type===1);return a.length?a.some(x=>x.data===ip):null;}
+async function trustRdap(ip){return (await trustFetch("https://rdap.org/ip/"+ip))||(await trustFetch("https://rdap.db.ripe.net/ip/"+ip));}
+function trustOwners(d){const out=[d.name||""];const walk=e=>{((e.vcardArray||[])[1]||[]).forEach(v=>{if(v[0]==="fn"||v[0]==="org")out.push(String(v[3]));});(e.entities||[]).forEach(walk);};walk(d);return out.filter(Boolean);}
+async function trustCheck(ip){
+ if(!validIP(ip))return{lv:"bad",why:"عنوان IPv4 غير صالح"};if(trustPrivate(ip))return{lv:"bad",why:"عنوان خاص أو محجوز، وليس خادماً عاماً"};
+ const [pt,rd]=await Promise.all([trustPtr(ip),trustRdap(ip)]);const ptr=pt.name,owners=rd?trustOwners(rd):[],owner=owners.join(" / "),type=rd&&rd.type||"",country=rd&&rd.country||"";const x={ptr,owner,type,country};
+ if(TRUST_KNOWN[ip])return{lv:"ok",why:"خادم عام معروف: "+TRUST_KNOWN[ip],...x};
+ if(ptr&&TRUST_RES.test(ptr))return{lv:"bad",why:"اسم PTR يدل على خط منزلي أو ديناميكي، وليس مؤشراً جيداً لخادم DNS عام",...x};
+ if(!rd&&!ptr)return{lv:"warn",why:"تعذّر جلب بيانات التحقق؛ افحص اتصالك وأعد المحاولة",...x};
+ const co=trustFind(trustNorm(owner)),cust=TRUST_CUST.test(type);
+ if(co&&co[1]==="s")return{lv:"ok",why:"مالك العنوان شركة سورية معروفة: "+co[0]+" (مع مراعاة أن كتل المزوّدين السوريين قد تكون مخصّصة)",...x};
+ if(co&&co[1]==="c")return{lv:"warn",why:"الكتلة لسحابة تؤجَّر لعملاء ("+co[0]+")؛ اسم مالك الكتلة وحده لا يكفي",...x};
+ if(cust&&!co)return country==="SY"?{lv:"warn",why:"عنوان سوري لكن مالكه غير موجود في قاعدة الشركات",...x}:{lv:"bad",why:"كتلة مخصّصة لعميل ومالكها غير معروف",...x};
+ if(co&&cust)return{lv:"warn",why:"الكتلة مخصّصة لعميل ضمن نطاق "+co[0]+"؛ تحقق يدوياً",...x};
+ if(!co)return{lv:"warn",why:rd?"المالك غير موجود في قاعدة الشركات":"لم تتوفر بيانات المالك (RDAP)",...x};
+ if(pt.failed)return{lv:"warn",why:"المالك "+co[0]+" لكن تعذّر فحص PTR",...x};
+ if(!ptr)return{lv:"warn",why:"المالك "+co[0]+" لكن لا يوجد اسم PTR للعنوان",...x};
+ const pc=trustFind(trustNorm(ptr));if(!pc||pc!==co)return{lv:"warn",why:"المالك "+co[0]+" لكن اسم PTR لا يتبع الشركة نفسها",...x};
+ const f=await trustForward(ptr,ip);if(f===false)return{lv:"bad",why:"اسم PTR لا يطابق العنوان عند الفحص العكسي؛ مؤشر يستدعي الحذر",...x};
+ return{lv:"ok",why:"مالك الكتلة: "+co[0]+" ("+TRUST_GL[co[1]]+")"+(f?"، وPTR مؤكّد بالاتجاهين":""),...x};
+}
+let dnsTrustCache=null,dnsTrustBusy=false;
+async function checkSelectedDnsTrust(){const x=selectedDnsServer();if(!x||dnsTrustBusy)return;dnsTrustBusy=true;const b=$("dnsTrustButton"),a=$("dnsTrustAction"),state=$("dnsTrustState");b.disabled=true;a.textContent="جارٍ فحص الموثوقية…";state.textContent="PTR وRDAP";try{const r=await trustCheck(x.ip);dnsTrustCache={ip:x.ip,result:r};const labels={ok:"آمن نسبياً",warn:"يحتاج مراجعة",bad:"غير آمن"};const details=[["PTR",r.ptr],["المالك",r.owner],["النوع",r.type],["الدولة",r.country]].filter(v=>v[1]).map(v=>"<div><b>"+v[0]+":</b> <bdi dir=\"ltr\"></bdi></div>");const box=document.createElement("div");box.className="trust-result "+r.lv;const level=document.createElement("div");level.className="trust-level";level.textContent=labels[r.lv]||"نتيجة غير محددة";const why=document.createElement("div");why.textContent=r.why;box.append(level,why);const meta=document.createElement("div");meta.className="trust-details";for(const [k,v] of [["PTR",r.ptr],["المالك",r.owner],["النوع",r.type],["الدولة",r.country]])if(v){const line=document.createElement("div"),strong=document.createElement("b"),val=document.createElement("span");strong.textContent=k+": ";val.textContent=v;val.dir="auto";line.append(strong,val);meta.append(line);}if(meta.childNodes.length)box.append(meta);state.replaceChildren(box);}
+ catch(e){state.textContent="تعذر إكمال الفحص؛ تحقق من الاتصال ثم أعد المحاولة.";}finally{dnsTrustBusy=false;b.disabled=!selectedDnsServer();a.textContent="إعادة فحص الموثوقية";}}
+
+function renderDNS(){
+  let q=$("dnsSearch").value.toLowerCase();
+  // Show only groups currently enabled in Scan Options.
+  let visibleServers=serversForScan();
+  let arr=visibleServers.filter(x=>(x.ip+" "+x.name).toLowerCase().includes(q)).sort((a,b)=>{
+    const x=results[a.ip],y=results[b.ip];
+    const rank=r=>!r?1:(r.ms<0?2:0);
+    const d=rank(x)-rank(y);
+    if(d)return d;
+    if(x&&y&&x.ms>=0&&y.ms>=0)return x.ms-y.ms;
+    return 0;
+  });
+  $("dnsResults").innerHTML=arr.map(x=>{
+    let r=results[x.ip];
+    const selected=localStorage.selectedDns===x.ip;
+    const connected=$("dnsVpnButton")?.dataset.connected==="1" && $("dnsVpnButton")?.dataset.connectedIp===x.ip;
+    return `<div class="result dns-result ${selected?"selected":""} ${x.currentDns?"current-dns-result":""}" role="button" tabindex="0" onclick="selectDnsForVpn('${x.ip}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDnsForVpn('${x.ip}')}" title="${lang==="ar"?"اضغط لتحديد هذا الخادم":"Tap to select this server"}"><span><b>${x.currentDns?(lang==="ar"?"خادم DNS الحالي":"Current DNS"):(x.name||"DNS")}</b>${x.currentDns?`<small class="current-label">${lang==="ar"?"خادمك الحالي":"CURRENT DNS"}</small>`:""}<br><small>${x.ip}</small></span><span style="display:flex;align-items:center;gap:10px"><b class="${!r?"":r.ms<0?"bad":"good"}">${!r?"—":r.ms<0?"Timeout":r.ms+" ms"}</b>${selected?`<small class="dns-pick">${connected?(lang==="ar"?"متصل":"CONNECTED"):(lang==="ar"?"محدد":"SELECTED")}</small>`:""}</span></div>`;
+  }).join("");
+  let good=visibleServers.filter(x=>results[x.ip]?.ms>=0).sort((a,b)=>results[a.ip].ms-results[b.ip].ms);
+  $("dnsPair").innerHTML=good.length>=2?`<b>Primary:</b> ${good[0].ip} (${results[good[0].ip].ms} ms)<br><b>Secondary:</b> ${good[1].ip} (${results[good[1].ip].ms} ms)`:"";
+  paintSelectedDns();
+}
+
+function runDNS(){
+  if(busy)return;
+  busy=true;stopFlag=false;results={};
+  let a=serversForScan();
+  if(!a.length){busy=false;alert(t("noGroups"));return;}
+  $("dnsCount").textContent=a.length;
+  $("dnsDone").textContent="0";
+  $("dnsBest").textContent="—";
+  $("dnsBar").style.width="0%";
+  let done=0,idx=0,workers=Math.min(10,a.length);
+  function next(){
+    if(stopFlag){busy=false;return}
+    if(idx>=a.length){if(done>=a.length)busy=false;return}
+    let x=a[idx++];
+    AndroidBridge.testDns(x.ip);
+    window.dnsCb=(ip,ms)=>{
+      results[ip]={ms};
+      done++;
+      $("dnsDone").textContent=done;
+      let good=Object.values(results).filter(r=>r.ms>=0).map(r=>r.ms);
+      $("dnsBest").textContent=good.length?Math.min(...good)+" ms":"—";
+      $("dnsBar").style.width=(done/a.length*100)+"%";
+      renderDNS();
+      if(done===a.length){
+        busy=false;
+        save("DNS",`Tested ${done}; best ${$("dnsBest").textContent}`);
+      }else next();
+    };
+  }
+  for(let i=0;i<workers;i++)next();
+}
+
+function stopTests(){stopFlag=true;busy=false}
+
+function save(type,detail){
+  history.unshift({date:new Date().toLocaleString(),type,detail});
+  history=history.slice(0,100);
+  localStorage.history=JSON.stringify(history);
+  updateQuickOverview();
+}
+
+function renderHistory(){
+  $("historyList").innerHTML=history.length?history.map(x=>`<div class="result"><span><b>${x.type}</b><br><small>${x.date}</small></span><span>${x.detail}</span></div>`).join(""):`<p class="muted" style="margin:0">${t("noData")}</p>`;
+}
+
+function clearHistory(){history=[];localStorage.history="[]";renderHistory();$("quick").textContent=lang==="ar"?"ابدأ أحد الاختبارات للحصول على نتائج شبكتك.":"Run any test to see your network summary."}
+
+function runMTU(){
+  let host=$("mtuHost").value.trim()||"8.8.8.8";
+  $("mtuResult").textContent=t("working");
+  $("mtuRows").innerHTML="";
+  AndroidBridge.testMtu(host);
+}
+
+window.mtuCb=(host,rows,best)=>{
+  let html=rows.map(r=>`<div class="result"><span><b>MTU ${r.mtu}</b></span><span class="${r.loss===0?"good":"warn"}">${r.min} / ${r.avg} / ${r.max} ms · loss ${r.loss}%</span></div>`).join("");
+  $("mtuRows").innerHTML=html;
+  $("mtuResult").innerHTML=`<div class="pair-box" style="direction:${lang==="ar"?"rtl":"ltr"};text-align:${lang==="ar"?"right":"left"}"><b>${lang==="ar"?"أفضل MTU (أكبر قيمة بفقدان 0%)":"Best MTU (largest tested value with 0% loss)"}: ${best||"—"}</b><br>${host}</div>`;
+  save("MTU",`Host ${host}; best ${best}`);
+};
+
+function runPacket(){
+  let host=$("packetHost").value.trim()||"1.1.1.1";
+  $("packetResult").textContent=t("working");
+  AndroidBridge.packetLoss(host,parseInt($("packetCount").value,10)||20);
+}
+
+window.packetCb=(host,sent,received,lost,min,avg,max)=>{
+  let loss=sent?((lost/sent)*100).toFixed(1):"—";
+  $("packetResult").innerHTML=`<div class="statgrid"><div class="stat"><strong>${loss}%</strong><small>Packet Loss</small></div><div class="stat"><strong>${avg} ms</strong><small>Average Ping</small></div><div class="stat"><strong>${received}/${sent}</strong><small>Received</small></div></div><p class="note" style="text-align:center">Min ${min} ms · Max ${max} ms · Lost ${lost}</p>`;
+  save("Packet Loss",`${host}: ${loss}% loss, avg ${avg} ms`);
+};
+
+let speedRunning=false;
+function speedGaugeValue(value){
+  const v=Math.max(0,Number(value)||0);
+  const percent=Math.max(0,Math.min(100,Math.log10(1+v)/Math.log10(1001)*100));
+  const angle=-90+(percent/100)*180;
+  $("speedGaugeProgress").style.strokeDashoffset=String(100-percent);
+  $("speedGaugeNeedle").style.transform=`rotate(${angle}deg)`;
+  $("speedLiveValue").textContent=v.toFixed(2);
+}
+function speedPhaseText(phase){
+  if(lang==="ar")return phase==="download"?"قياس سرعة التحميل":"قياس سرعة الرفع";
+  return phase==="download"?"Measuring download":"Measuring upload";
+}
+function updateSpeedLabels(){
+  $("speedDownloadLabel").textContent=lang==="ar"?"التحميل":"Download";
+  $("speedUploadLabel").textContent=lang==="ar"?"الرفع":"Upload";
+  if(!speedRunning){$("speedPhase").textContent=lang==="ar"?"جاهز للاختبار":"Ready to test";$("speedLiveCaption").textContent=lang==="ar"?"ستظهر السرعة اللحظية أثناء الاختبار":"Live speed will appear during the test";}
+}
+function runSpeed(){
+  if(speedRunning)return;
+  speedRunning=true;
+  $("download").textContent="—";$("upload").textContent="—";
+  $("speedInfo").textContent=t("working");$("speedLiveCaption").textContent=lang==="ar"?"يتم تحديث القراءة مباشرة":"Reading updates in real time";
+  $("speedPhase").textContent=lang==="ar"?"بدء اختبار السرعة":"Starting speed test";
+  $("speedProgressBar").style.width="0%";speedGaugeValue(0);
+  $("speedStartBtn").disabled=true;
+  try{AndroidBridge.speedTest();}catch(e){window.speedCb(null,null,lang==="ar"?"تعذر بدء اختبار السرعة":"Could not start speed test");}
+}
+window.speedProgress=(phase,mbps,progress)=>{
+  if(!speedRunning)return;
+  const value=Math.max(0,Number(mbps)||0);
+  $("speedPhase").textContent=speedPhaseText(phase);
+  $("speedLiveCaption").textContent=lang==="ar"?"سرعة لحظية أثناء نقل البيانات":"Live throughput while data is transferring";
+  speedGaugeValue(value);
+  if(phase==="download")$("download").textContent=value.toFixed(2);
+  else $("upload").textContent=value.toFixed(2);
+  $("speedProgressBar").style.width=Math.max(0,Math.min(100,Number(progress)||0))+"%";
+};
+window.speedCb=(down,up,msg)=>{
+  speedRunning=false;
+  $("download").textContent=down==null?"—":Number(down).toFixed(2);
+  $("upload").textContent=up==null?"—":Number(up).toFixed(2);
+  $("speedInfo").textContent=msg;
+  $("speedStartBtn").disabled=false;
+  $("speedProgressBar").style.width=(down!=null||up!=null)?"100%":"0%";
+  if(up!=null)speedGaugeValue(up);else if(down!=null)speedGaugeValue(down);else speedGaugeValue(0);
+  $("speedPhase").textContent=lang==="ar"?"اكتمل الاختبار":"Test complete";
+  $("speedLiveCaption").textContent=lang==="ar"?"القراءة النهائية":"Final reading";
+  if(down!=null||up!=null)save("Speed",`Down ${down??"—"} Mbps; Up ${up??"—"} Mbps`);
+};
+
+function scanDevices(){$("devicesInfo").textContent=t("working");AndroidBridge.scanDevices()}
+window.devicesCb=(data)=>{
+  $("devicesInfo").innerHTML=data.length?data.map(x=>`<div class="result"><span><b>${x.ip}</b></span><span class="good">${x.name||"Device"}</span></div>`).join(""):"No responding devices found.";
+  save("Devices",`${data.length} devices responded`);
+};
+
+function loadWifi(){AndroidBridge.wifiInfo()}
+window.wifiCb=(wifi)=>{
+  const rssi=Number(wifi.rssi);
+  const quality=rssi>=-55?(lang==="ar"?"ممتازة":"Excellent"):rssi>=-70?(lang==="ar"?"جيدة":"Good"):(lang==="ar"?"ضعيفة":"Weak");
+  const qClass=rssi>=-55?"good":rssi>=-70?"warn":"bad";
+  $("wifiInfo").innerHTML=`
+    <div class="statgrid" style="margin-bottom:10px">
+      <div class="stat"><strong>${wifi.rssi} dBm</strong><small class="${qClass}">${quality}</small></div>
+      <div class="stat"><strong>${wifi.frequency} MHz</strong><small>Frequency</small></div>
+      <div class="stat"><strong>${wifi.linkSpeed} Mbps</strong><small>Link Speed</small></div>
+    </div>
+    <div class="result"><span><b>SSID</b></span><span>${wifi.ssid}</span></div>
+    <div class="result"><span><b>BSSID</b></span><span>${wifi.bssid}</span></div>
+  `;
+};
+
+
+function bandOf(freq){return freq>=5925?"6 GHz":freq>=4900?"5 GHz":freq>=2400?"2.4 GHz":"Unknown"}
+function channelOf(freq){if(freq>=5925)return Math.round((freq-5950)/5);if(freq>=4900)return Math.round((freq-5000)/5);if(freq===2484)return 14;if(freq>=2412&&freq<=2472)return Math.round((freq-2407)/5);return 0}
+function overlapFactor(a,b,width){const distance=Math.abs(a-b);const half=Math.max(2,width/10);return Math.max(0,1-distance/(half+1))}
+function normalizeNetworks(raw){return (raw||[]).map(n=>({ssid:n.ssid||"Hidden network",bssid:n.bssid||"",frequency:Number(n.frequency)||0,rssi:Number(n.level??n.rssi??-100),width:Number(n.channelWidth)||0,channel:channelOf(Number(n.frequency)||0),band:bandOf(Number(n.frequency)||0)})).filter(n=>n.frequency&&n.channel>0)}
+function drawBars(el,items,labelKey,valueKey,maxVal){if(!items.length){el.innerHTML=`<div class="note">${lang==='ar'?'لا توجد قنوات لعرضها.':'No channels to display.'}</div>`;return}const w=640,h=210,left=30,right=12,top=16,bottom=42,plotH=h-top-bottom,slot=(w-left-right)/items.length,bw=Math.min(34,slot*.62);let bars=items.map((x,i)=>{let v=Math.max(0,Math.min(maxVal,Number(x[valueKey])||0));let bh=Math.max(3,v/maxVal*plotH);let xx=left+i*slot+(slot-bw)/2,yy=top+plotH-bh;return `<rect x="${xx}" y="${yy}" width="${bw}" height="${bh}" rx="5" fill="${valueKey==='interference'?(v>=50?'#fb7185':v>=20?'#fbbf24':'#34d399'):(v<50?'#fb7185':v<75?'#fbbf24':'#34d399')}" opacity=".9"><title>${x[labelKey]}: ${Math.round(v)}%</title></rect><text x="${xx+bw/2}" y="${h-13}" text-anchor="middle" fill="currentColor" font-size="10">${x[labelKey]}</text>`}).join('');el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Estimated channel interference percentage chart"><line x1="${left}" y1="${top+plotH}" x2="${w-right}" y2="${top+plotH}" stroke="currentColor" opacity=".25"/>${[0,25,50,75,100].map(v=>`<line x1="${left}" y1="${top+plotH-v/100*plotH}" x2="${w-right}" y2="${top+plotH-v/100*plotH}" stroke="currentColor" opacity=".10"/>`).join('')}${bars}</svg>`}
+function channelCenterMHz(band,channel){if(band==='2.4 GHz')return channel===14?2484:2407+channel*5;if(band==='5 GHz')return 5000+channel*5;if(band==='6 GHz')return 5950+channel*5;return 0}
+function scanWidthMHz(widthCode){return ({0:20,1:40,2:80,3:160,4:160})[Number(widthCode)]||20}
+function channelInterference(candidate,networks){
+  let load=0;
+  for(const n of networks){
+    if(n.band!==candidate.band)continue;
+    const distance=Math.abs(Number(n.channel)-Number(candidate.channel));
+    const radius=candidate.band==='2.4 GHz'?6.5:4.5+Math.max(0,(scanWidthMHz(n.width)-20)/20);
+    const overlap=Math.max(0,1-distance/radius);
+    if(overlap<=0)continue;
+    const signal=Math.max(0,Math.min(1,(Number(n.rssi)+100)/60));
+    const widthFactor=Math.min(1.8,Math.max(1,scanWidthMHz(n.width)/20));
+    load+=signal*overlap*28*widthFactor;
+  }
+  return Math.min(100,load);
+}
+function scoreChannel(candidate,networks){return channelInterference(candidate,networks)}
+function channelCandidates(band){
+  if(band==='2.4 GHz')return [1,6,11].map(channel=>({channel,band}));
+  // Restrict the 5 GHz recommendation list to channels 36–48 as requested.
+  if(band==='5 GHz')return [36,40,44,48].map(channel=>({channel,band}));
+  if(band==='6 GHz')return Array.from({length:59},(_,i)=>1+i*4).map(channel=>({channel,band}));
+  return [];
+}
+function runSpectrumAnalysis(){if(!window.AndroidBridge||!AndroidBridge.scanWifiSpectrum){$('widthStatus').textContent=lang==='ar'?'ميزة المسح غير متاحة في نسخة Android الحالية.':'Wi-Fi scanning is unavailable in this Android build.';return}$('widthStatus').textContent=t('working');AndroidBridge.scanWifiSpectrum()}
+function runChannelAnalysis(){if(!window.AndroidBridge||!AndroidBridge.scanWifiSpectrum){$('channelStatus').textContent=lang==='ar'?'ميزة المسح غير متاحة في نسخة Android الحالية.':'Wi-Fi scanning is unavailable in this Android build.';return}$('channelStatus').textContent=t('working');AndroidBridge.scanWifiSpectrum()}
+window.spectrumCb=(payload)=>{
+  let nets=normalizeNetworks(payload.networks||[]),wifi=payload.current||{};
+  const freq=Number(wifi.frequency)||0,band=bandOf(freq),channel=channelOf(freq),rssi=Number(wifi.rssi??-100),link=Number(wifi.linkSpeed)||0;
+  nets=nets.filter(n=>!wifi.bssid||n.bssid.toLowerCase()!==String(wifi.bssid).toLowerCase());
+  const scan={status:payload.scanStatus||'unknown',count:Number(payload.scanCount??nets.length),fresh:!!payload.freshResults,message:payload.scanMessage||''};
+  window.lastSpectrum={nets,wifi,scan};
+  renderWidthAnalysis(nets,{band,channel,rssi,link,frequency:freq},scan);
+  renderChannelAnalysis(nets,{band,channel,rssi,link,frequency:freq},scan);
+};
+function scanStatusText(scan){
+  const ar=lang==='ar';
+  const messages={
+    permission_denied:ar?'صلاحية الموقع الدقيقة غير ممنوحة. امنح التطبيق صلاحية الموقع أثناء الاستخدام.':'Precise location permission is not granted. Allow location while using the app.',
+    change_wifi_permission_missing:ar?'صلاحية تغيير حالة Wi-Fi غير موجودة في AndroidManifest. أضف CHANGE_WIFI_STATE ثم أعد البناء.':'CHANGE_WIFI_STATE is missing from AndroidManifest.xml. Add it and rebuild.',
+    wifi_disabled:ar?'الـ Wi-Fi مغلق على الهاتف. شغّله ثم أعد الفحص.':'Wi-Fi is disabled. Turn it on and scan again.',
+    wifi_service_unavailable:ar?'خدمة Wi-Fi غير متاحة على هذا الجهاز.':'Android Wi-Fi service is unavailable on this device.',
+    location_services_disabled:ar?'خدمات الموقع معطلة. فعّل الموقع من إعدادات الهاتف ثم أعد الفحص.':'Location services are off. Turn on Location in Android settings and scan again.',
+    scan_rejected_or_throttled:ar?'رفض Android بدء الفحص؛ قد يكون السبب تقييد عدد عمليات المسح. النتائج المعروضة قد تكون مخزنة.':'Android rejected the scan, possibly due to scan throttling. Displayed results may be cached.',
+    scan_not_updated:ar?'لم يؤكد Android وصول نتائج فحص جديدة. قد تكون النتائج قديمة أو مخزنة.':'Android did not confirm fresh scan results. Results may be stale or cached.',
+    permission_or_system_restriction:ar?'منع Android قراءة نتائج Wi-Fi بسبب الصلاحيات أو قيود النظام.':'Android blocked Wi-Fi scan results because of permissions or system restrictions.',
+    scan_interrupted:ar?'تم إيقاف الفحص قبل اكتماله.':'The scan was interrupted before completion.',
+    scan_error:ar?'حدث خطأ أثناء فحص شبكات Wi-Fi.':'An error occurred while scanning Wi-Fi networks.',
+    fresh_results:ar?'تم استلام نتائج فحص حديثة من Android.':'Fresh scan results received from Android.'
+  };
+  return messages[scan.status]|| (ar?'حالة المسح غير معروفة.':'Scan status is unknown.');
+}
+function estimateWidthLoad(nets,cur,width){
+  const center=Number(cur.frequency)||channelCenterMHz(cur.band,cur.channel);
+  let load=0;
+  for(const n of nets){
+    if(n.band!==cur.band)continue;
+    const otherWidth=scanWidthMHz(n.width);
+    const overlap=Math.max(0,Math.min(center+width/2,n.frequency+otherWidth/2)-Math.max(center-width/2,n.frequency-otherWidth/2));
+    if(!overlap)continue;
+    const signal=Math.max(0,Math.min(1,(n.rssi+100)/60));
+    load+=signal*(overlap/Math.min(width,otherWidth))*55;
+  }
+  return Math.min(100,load);
+}
+function preferredWidthFromLink(cur){
+  const rate=Number(cur.link)||0;
+  if(cur.band==='2.4 GHz')return rate>=180?40:20;
+  if(rate>=600)return 160;
+  if(rate>=250)return 80;
+  if(rate>=120)return 40;
+  return 20;
+}
+function renderWidthAnalysis(nets,cur,scan={}){
+  const bandNets=nets.filter(n=>n.band===cur.band);
+  const options=cur.band==='2.4 GHz'?[20,40]:cur.band==='5 GHz'||cur.band==='6 GHz'?[20,40,80,160]:[];
+  const target=preferredWidthFromLink(cur);
+  const rows=options.map(width=>{
+    const congestion=estimateWidthLoad(bandNets,cur,width);
+    const mismatch=Math.abs(width-target)/160*14;
+    const coexistence=cur.band==='2.4 GHz'&&width===40?12:0;
+    const score=Math.max(0,Math.min(100,Math.round(100-congestion*.72-mismatch-coexistence)));
+    return {width,congestion:Math.round(congestion),score};
+  }).sort((a,b)=>b.score-a.score);
+  const best=rows[0];
+  const hasSameBand=bandNets.length>0;
+  $('widthStatus').textContent=(lang==='ar'?`النطاق: ${cur.band} · القناة الحالية: ${cur.channel||'—'} · الشبكات المجاورة في النطاق: ${bandNets.length} · إجمالي نتائج Android: ${scan.count||0}`:`Band: ${cur.band} · Current channel: ${cur.channel||'—'} · Nearby networks in band: ${bandNets.length} · Total Android results: ${scan.count||0}`)+`\n${scanStatusText(scan)}`;
+  $('widthRecommendation').innerHTML=best?`<div class="recommend-card"><div>${lang==='ar'?'العرض الأنسب تقديرياً':'Estimated suitable channel width'}</div><strong>${best.width} MHz</strong><div>${lang==='ar'?'مؤشر الملاءمة':'Suitability score'}: ${best.score}/100</div><small>${hasSameBand?(lang==='ar'?'احتُسب التداخل من الشبكات المرصودة في النطاق نفسه':'Interference estimated from detected networks in the same band'):(lang==='ar'?'لم تُرصد شبكات منافسة في النطاق نفسه؛ التقدير يعتمد على سرعة الربط فقط':'No competing APs detected in this band; estimate is based on link rate only')} · ${lang==='ar'?'تأكد من دعم الراوتر والجهاز لهذا العرض':'Confirm router and client support'}</small></div>`:`<div class="note">${lang==='ar'?'تعذر تحديد نطاق Wi-Fi أو خيارات عرض القناة من معلومات الاتصال الحالية.':'Could not determine the Wi-Fi band or channel-width options from the current connection.'}</div>`;
+  $('widthStats').innerHTML=`<div class="stat"><strong>${cur.band}</strong><small>${lang==='ar'?'النطاق':'Band'}</small></div><div class="stat"><strong>${cur.rssi} dBm</strong><small>${lang==='ar'?'الإشارة':'Signal'}</small></div><div class="stat"><strong>${cur.link} Mbps</strong><small>${lang==='ar'?'سرعة الربط':'Link speed'}</small></div>`;
+  drawBars($('widthGraph'),rows.map(x=>({labelKey:String(x.width),valueKey:'score',...x})),'width','score',100);
+  $('widthRows').innerHTML=rows.map(x=>`<div class="channel-row"><b>${x.width} MHz</b><div class="channel-track"><i style="width:${x.score}%"></i></div><span>${x.score}/100</span></div>`).join('');
+  save('Channel Width',`Band ${cur.band}; ${best?`estimated ${best.width} MHz`:'unavailable'}; ${bandNets.length} neighboring networks in band; scan ${scan.status}`);
+}
+function renderChannelAnalysis(nets,cur,scan={}){
+  const bands=[];
+  if(cur.band&&cur.band!=='Unknown')bands.push(cur.band);
+  for(const n of nets){if(n.band!=='Unknown'&&!bands.includes(n.band))bands.push(n.band)}
+  const supported=bands.filter(b=>channelCandidates(b).length);
+  if(!supported.length){
+    $('channelStatus').textContent=lang==='ar'?'تعذر تحديد نطاقات Wi-Fi المتاحة من نتائج الاتصال والمسح.':'Could not determine available Wi-Fi bands from connection and scan results.';
+    $('channelRecommendation').innerHTML='';$('channelGraph').innerHTML='';$('channelRanking').innerHTML='';return;
+  }
+  const all=[];
+  const perBand={};
+  for(const band of supported){
+    const bandNets=nets.filter(n=>n.band===band);
+    const rows=channelCandidates(band).map(c=>{
+      const interference=scoreChannel(c,bandNets);
+      return {...c,interference,quality:Math.max(0,100-interference)};
+    }).sort((a,b)=>b.quality-a.quality||a.channel-b.channel);
+    perBand[band]={rows,bandNets};
+    for(const row of rows)all.push({...row,chartLabel:(band==='2.4 GHz'?'2.4':band==='5 GHz'?'5':'6')+'·'+row.channel});
+  }
+  $('channelStatus').textContent=(lang==='ar'?`النطاقات التي جرى تحليلها: ${supported.join(' و ')} · الشبكات المجاورة: ${nets.length} · نتائج Android: ${scan.count||0}`:`Bands analyzed: ${supported.join(', ')} · Nearby networks: ${nets.length} · Android results: ${scan.count||0}`)+`\n${scanStatusText(scan)}`;
+  $('channelRecommendation').innerHTML=supported.map(band=>{
+    const {rows,bandNets}=perBand[band];const best=rows[0];
+    return `<div class="recommend-card" style="margin:8px 0"><div>${lang==='ar'?'أفضل قناة مقترحة — ':'Best recommended channel — '}${band}</div><strong>CH ${best.channel}</strong><div>${lang==='ar'?'الملاءمة':'Suitability'}: ${Math.round(best.quality)}% · ${lang==='ar'?'التداخل المقدّر':'Estimated interference'}: ${Math.round(best.interference)}%</div><small>${bandNets.length? (lang==='ar'?'التقدير مبني على الشبكات المرصودة في هذا النطاق':'Estimate based on detected networks in this band'):(lang==='ar'?'لم تُرصد شبكات منافسة في هذا النطاق؛ القنوات متعادلة تقريباً':'No competing networks detected in this band; candidates are effectively tied')}.</small></div>`;
+  }).join('');
+  $('channelBand').innerHTML=`<span class="smallbtn">${supported.join(' · ')}</span><span class="muted">${lang==='ar'?'الرسم يوضح نسبة التداخل المقدّرة؛ العمود الأعلى يعني تداخلاً أكبر':'Chart shows estimated interference; taller bars mean more interference'}</span>`;
+  const chartRows=all.map(x=>({label:x.chartLabel,interference:x.interference}));
+  drawBars($('channelGraph'),chartRows,'label','interference',100);
+  $('channelRanking').innerHTML=supported.map(band=>{
+    const rows=perBand[band].rows;
+    return `<div style="margin-top:12px"><h3 style="font-size:14px">${lang==='ar'?'ترتيب قنوات':'Channel ranking'} — ${band}</h3>`+rows.map((x,i)=>`<div class="channel-row"><b>${i+1===1?(lang==='ar'?'الأفضل':'Best'):'#'+(i+1)} · CH ${x.channel}</b><div class="channel-track"><i style="width:${Math.max(1,x.quality)}%"></i></div><span>${Math.round(x.quality)}%</span><small style="min-width:78px;text-align:end">${lang==='ar'?'تداخل':'Interference'} ${Math.round(x.interference)}%</small></div>`).join('')+'</div>';
+  }).join('');
+  const visible=[...nets].sort((a,b)=>b.rssi-a.rssi).slice(0,20);
+  $('channelNetworks').innerHTML=`<h3 style="font-size:14px">${lang==='ar'?'كل الشبكات المجاورة المرصودة':'All detected nearby networks'}</h3><p class="muted">${lang==='ar'?'يُقدّر التداخل من قرب القنوات وقوة الإشارة وعرض القناة المعلن من Android. لا يمثل ذلك قياساً مباشراً لإشغال الهواء أو الضجيج.':'Interference is estimated from channel proximity, signal strength and channel width reported by Android. This is not a direct airtime or noise-floor measurement.'}</p>`+(visible.length?visible.map(n=>{const currentFreq=Number(cur.frequency)||channelCenterMHz(cur.band,cur.channel),currentHalf=10,otherWidth=scanWidthMHz(n.width),overlap=cur.band===n.band?Math.max(0,Math.min(currentFreq+currentHalf,n.frequency+otherWidth/2)-Math.max(currentFreq-currentHalf,n.frequency-otherWidth/2)):0;const interference=overlap>0?(lang==='ar'?'تداخل ترددي محتمل':'Potential frequency overlap'):(lang==='ar'?'لا يوجد تداخل مباشر محسوب مع القناة الحالية':'No direct overlap calculated with current channel');return `<div class="result"><span><b>${escapeHtml(n.ssid)}</b><br><small>${n.band} · CH ${n.channel} · ${n.frequency} MHz · ${otherWidth} MHz</small><br><small>${interference}</small></span><b>${n.rssi} dBm</b></div>`}).join(''):`<p class="muted">${lang==='ar'?'لم يسترجع Android أي شبكة مجاورة.':'Android returned no nearby networks.'}</p>`);
+  save('Best Channel',`Bands ${supported.join(', ')}; ${supported.map(b=>b+': CH '+perBand[b].rows[0].channel+' ('+Math.round(perBand[b].rows[0].quality)+'%)').join('; ')}; ${nets.length} nearby networks; scan ${scan.status}`);
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function makeReport(){
+  let data={date:new Date().toLocaleString(),dns:$("dnsPair").innerText,mtu:$("mtuResult").innerText,packet:$("packetResult").innerText,speed:$("speedInfo").innerText,wifi:$("wifiInfo").innerText};
+  report=Object.entries(data).map(([k,v])=>k.toUpperCase()+"\n"+(v||"Not tested")).join("\n\n");
+  $("reportText").textContent=report;
+  save("Report","Network report generated");
+}
+
+function shareReport(){if(!report)makeReport();AndroidBridge.shareText(report)}
+
+applyPrefs();
+$("dnsCount").textContent=serversForScan().length;
+renderDnsChoices();
+renderDNS();
+$("dns").classList.add("active");
+if($("currentDnsSwitch"))$("currentDnsSwitch").checked=currentDnsEnabled;
+if(currentDnsEnabled&&window.AndroidBridge&&AndroidBridge.getCurrentDns)AndroidBridge.getCurrentDns();
+try{AndroidBridge.getDnsVpnState();}catch(e){}
+
+// Android TV remote focus support. Enter/OK uses native click activation.
+(function(){
+  const selector='button:not(:disabled),input:not(:disabled),[role="button"][tabindex],.switch-control[tabindex]';
+  function visible(el){return !!(el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');}
+  document.addEventListener('keydown',function(e){
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+    const active=document.activeElement;
+    if(active&&(/INPUT|TEXTAREA/.test(active.tagName))&&e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+    const nodes=[...document.querySelectorAll(selector)].filter(visible);
+    if(!nodes.length)return;
+    if(!active||!nodes.includes(active)){nodes[0].focus();e.preventDefault();return;}
+    const a=active.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+    const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    let best=null,bestScore=Infinity;
+    for(const node of nodes){if(node===active)continue;const r=node.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
+      const primary=dx*dir[0]+dy*dir[1],cross=Math.abs(dx*dir[1]-dy*dir[0]);
+      if(primary<=4)continue;const score=primary+cross*2.2;
+      if(score<bestScore){bestScore=score;best=node;}}
+    if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});e.preventDefault();}
+  },true);
+  window.addEventListener('load',()=>{document.querySelectorAll('.switch-control').forEach(label=>{label.tabIndex=0;label.setAttribute('role','switch');const input=label.querySelector('input[type=checkbox]');if(input)label.setAttribute('aria-checked',input.checked?'true':'false');label.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(input){input.checked=!input.checked;input.dispatchEvent(new Event('change',{bubbles:true}));label.setAttribute('aria-checked',input.checked?'true':'false');}}});if(input)input.addEventListener('change',()=>label.setAttribute('aria-checked',input.checked?'true':'false'));});const first=document.querySelector('#dns .dns-test-actions .btn');if(first)setTimeout(()=>first.focus(),350);});
+})();
+
+</script>
+</body>
+</html>
+
+
+
